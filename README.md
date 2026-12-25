@@ -1,12 +1,58 @@
-# GymTrack — Sistema de Gestión de Gimnasio con Microservicios
+# GymTrack: sistema de gestión de gimnasio con microservicios e IA
 
-> **Proyecto Final — Desarrollo de Software III**
-> Programa: Tecnología en Sistemas | Docente: Mg(c). Juan Pablo Pinillos Reina
+GymTrack es una aplicación web para administrar un gimnasio completo. El **cliente** entrena con rutinas y planes de alimentación generados con IA, el **entrenador** sigue el progreso de sus clientes y el **administrador** controla miembros, clases e ingresos.
 
-GymTrack es una plataforma web integral para la gestión de gimnasios, construida con **arquitectura de microservicios**, **API Gateway nginx**, backend **Laravel (PHP 8.2)**, frontend **React (Vite)** y despliegue completo con **Docker**.
+Está construida con **React**, **Laravel**, **7 microservicios en Node.js**, un **API Gateway con nginx** y **MySQL**, y todo se levanta con un solo comando de **Docker**.
+
+![Inicio del cliente con racha, entrenamientos del mes y rutina del día](docs/capturas/cliente-inicio.jpg)
+
+**Contenido:** [Capturas](#capturas) · [Qué hace](#qué-hace) · [Levantar el sistema](#levantar) · [Arquitectura](#arquitectura) · [Tecnologías](#tecnologias) · [Documentación](#documentacion)
+
+## Qué hace
+
+- **Rutinas y alimentación con IA:** Google Gemini genera la rutina semanal y el plan de comidas según el objetivo, y un asistente (FitBot) responde dudas.
+- **Seguimiento del progreso:** registro de series y pesos, racha, objetivos, logros y gráficas por ejercicio.
+- **Operación del gimnasio:** reserva de clases, pase de acceso con código QR, chat en tiempo real y notificaciones.
+- **Pagos y reportes:** membresías por plan, validación de pagos y exportación a PDF, Excel y CSV.
+- **Seguridad por rol:** cada ruta de la API valida si quien la usa es cliente, entrenador o administrador.
+- **Diseño adaptable:** funciona en celular, tablet y computador.
+
+<a id="capturas"></a>
+## 📸 Capturas
+
+> Los nombres y las cifras de las capturas son datos de ejemplo.
+
+### Cliente
+
+| Rutina semanal | Plan de alimentación |
+|---|---|
+| ![Rutina semanal del cliente](docs/capturas/cliente-rutina.jpg) | ![Plan de alimentación de siete días](docs/capturas/cliente-alimentacion.jpg) |
+
+![Estadísticas del cliente con la gráfica de progreso por ejercicio](docs/capturas/cliente-estadisticas.jpg)
+
+### Entrenador
+
+| Inicio | Gestión de clientes |
+|---|---|
+| ![Inicio del entrenador](docs/capturas/entrenador-inicio.jpg) | ![Ficha de un cliente vista por el entrenador](docs/capturas/entrenador-clientes.jpg) |
+
+### Administrador
+
+| Estadísticas | Ingresos |
+|---|---|
+| ![Estadísticas generales del gimnasio](docs/capturas/admin-estadisticas.jpg) | ![Resumen de ingresos por plan](docs/capturas/admin-ingresos.jpg) |
+
+### En el celular
+
+![Inicio, rutina y alimentación en un celular](docs/capturas/celular.jpg)
+
+## Sobre el proyecto
+
+Desarrollado por **Juan Manuel Gongora** como proyecto final de Desarrollo de Software III, programa Tecnología en Sistemas. Docente: Mg(c). Juan Pablo Pinillos Reina.
 
 ---
 
+<a id="levantar"></a>
 ## 🚀 Levantar el sistema (con Docker)
 
 ```bash
@@ -42,6 +88,7 @@ No hace falta ningún paso manual adicional:
 
 ---
 
+<a id="arquitectura"></a>
 ## 🏗️ Arquitectura de Microservicios
 
 ```
@@ -93,8 +140,8 @@ No hace falta ningún paso manual adicional:
 ```
 gymtrack/
 ├── backend/                    # Laravel PHP 8.2 — API REST principal
-│   ├── app/Http/Controllers/API/  # 18 controladores REST
-│   ├── database/migrations/    # 31 migraciones
+│   ├── app/Http/Controllers/API/  # 23 controladores REST
+│   ├── database/migrations/    # 40 migraciones
 │   └── Dockerfile
 ├── frontend/                   # React + Vite — SPA
 │   ├── src/vistas/             # Paneles por rol
@@ -118,12 +165,13 @@ gymtrack/
 
 ---
 
+<a id="tecnologias"></a>
 ## 🛠️ Tecnologías Utilizadas
 
 | Categoría | Tecnología |
 |---|---|
 | Backend principal | PHP 8.2 + Laravel 12 + Sanctum |
-| Frontend | React 18 + Vite + Lucide Icons |
+| Frontend | React 19 + Vite + Lucide Icons |
 | Microservicios | Node.js 20 + Express |
 | Chat en tiempo real | Socket.IO |
 | Reportes | PDFKit + ExcelJS |
@@ -140,22 +188,23 @@ gymtrack/
 
 | Requisito | Estado |
 |---|---|
-| Arquitectura microservicios | ✅ 8 servicios independientes |
+| Arquitectura microservicios | ✅ 7 microservicios independientes, más el backend Laravel |
 | Patrón API Gateway | ✅ nginx como gateway en :8080 |
-| Patrón DTO + Services + Repository | ✅ Eloquent ORM + 18 controllers |
-| Mínimo 3 microservicios en contenedores separados | ✅ 8 microservicios (incluye Auth, Dominio y Secundarios) |
+| Patrón DTO + Services + Repository | ✅ Eloquent ORM + 23 controllers |
+| Mínimo 3 microservicios en contenedores separados | ✅ 7 microservicios (autenticación, acceso, calculadora, chat, notificaciones, reportes y rutinas) |
 | Mínimo 4 tablas con FK | ✅ 15 tablas relacionadas |
 | CRUD completo en 3 entidades | ✅ Clientes, Rutinas, Métricas |
 | API REST 100% funcional | ✅ 40+ endpoints documentados |
 | Frontend con listado, formulario y menú | ✅ React con 3 paneles por rol |
-| Dockerfile para cada microservicio | ✅ 9 Dockerfiles |
-| docker-compose.yml funcionando | ✅ 10 servicios orquestados |
+| Dockerfile para cada microservicio | ✅ 10 Dockerfiles |
+| docker-compose.yml funcionando | ✅ 11 servicios orquestados |
 | Script SQL con datos iniciales | ✅ database/gym_track_db.sql |
 | Repositorio Git en GitHub | ✅ |
-| Documento del proyecto (PDF) | ✅ DOCUMENTO_PROYECTO_FINAL.md |
+| Documento del proyecto (PDF) | ✅ DOCUMENTO_PROYECTO_FINAL.pdf |
 
 ---
 
+<a id="documentacion"></a>
 ## 📚 Documentación
 
 Ver [DOCUMENTO_PROYECTO_FINAL.md](./DOCUMENTO_PROYECTO_FINAL.md) para la documentación completa del proyecto con:
