@@ -1,0 +1,4 @@
+/* Tailwind compilado en el build. Se importa antes que el resto de estilos (ver main.jsx). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

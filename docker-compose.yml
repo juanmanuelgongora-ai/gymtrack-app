@@ -1,0 +1,203 @@
+services:
+  # ─── Database ─────────────────────────────────────────────
+  # La primera vez que se crea el volumen, MySQL carga database/gym_track_db.sql
+  # (estructura + datos). Para recargarla: docker compose down -v
+  mysql:
+    image: mysql:8.0
+    container_name: gymtrack-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-gymtrack_root}
+      MYSQL_DATABASE: gym_track_db
+      MYSQL_USER: gymtrack
+      MYSQL_PASSWORD: ${DB_PASSWORD:-gymtrack_pass}
+      TZ: America/Bogota
+    ports:
+      - "3307:3306"   # 3307 en el host para no chocar con un MySQL/XAMPP local
+    volumes:
+      - gymtrack_mysql:/var/lib/mysql
+      - ./database/gym_track_db.sql:/docker-entrypoint-initdb.d/01_gym_track_db.sql:ro
+    networks:
+      - gymtrack-network
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  # ─── Laravel Backend ──────────────────────────────────────
+  backend:
+    build: ./backend
+    container_name: gymtrack-backend
+    restart: unless-stopped
+    # GEMINI_API_KEY y MAIL_* se toman de backend/.env (el mismo que usas en local)
+    # y, si existe, del .env de la raíz (ver .env.example), que tiene prioridad.
+    # Las variables de "environment" (BD, URLs internas) siempre ganan sobre estos archivos.
+    env_file:
+      - path: ./backend/.env
+        required: false
+      - path: ./.env
+        required: false
+    environment:
+      APP_NAME: GymTrack
+      APP_ENV: production
+      APP_KEY: ${APP_KEY:?Falta APP_KEY en el .env de la raiz. Copia .env.example como .env y llena las claves}
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:8080
+      APP_TIMEZONE: America/Bogota
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: gym_track_db
+      DB_USERNAME: gymtrack
+      DB_PASSWORD: ${DB_PASSWORD:-gymtrack_pass}
+      QUEUE_CONNECTION: sync
+      CACHE_STORE: file
+      SESSION_DRIVER: file
+      LOG_CHANNEL: stderr
+      MICROSERVICIO_NOTIFICACIONES_URL: http://microservicio-notificaciones:3005
+      MICROSERVICIO_CHAT_URL: http://microservicio-chat:3006
+      EVENTOS_INTERNAL_KEY: ${EVENTOS_INTERNAL_KEY:?Falta EVENTOS_INTERNAL_KEY en el .env de la raiz}
+      MICROSERVICIO_CALCULADORA_URL: http://microservicio-calculadora:3000
+      MICROSERVICIO_REPORTES_URL: http://microservicio-reportes:5001
+      # Pasarela Mercado Pago: MERCADOPAGO_ACCESS_TOKEN se lee de backend/.env (o del .env de la raíz)
+    volumes:
+      - gymtrack_storage:/var/www/html/storage/app
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - gymtrack-network
+
+  # ─── React Frontend ───────────────────────────────────────
+  frontend:
+    build: ./frontend
+    container_name: gymtrack-frontend
+    restart: unless-stopped
+    networks:
+      - gymtrack-network
+
+  # ─── API Gateway ──────────────────────────────────────────
+  gateway:
+    build: ./gateway
+    container_name: gymtrack-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+      - frontend
+      - microservicio-auth
+      - microservicio-acceso
+      - microservicio-calculadora
+      - microservicio-chat
+      - microservicio-notificaciones
+      - microservicio-reportes
+      - microservicio-rutinas
+    networks:
+      - gymtrack-network
+
+  # ─── Microservicios Node.js ───────────────────────────────
+
+  # SERVICIO DE USUARIOS / AUTENTICACIÓN (requerido por el enunciado)
+  microservicio-auth:
+    build: ./microservicio-auth
+    container_name: gymtrack-auth
+    restart: unless-stopped
+    environment:
+      PORT: 3009
+      NODE_ENV: production
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: gymtrack
+      DB_PASSWORD: ${DB_PASSWORD:-gymtrack_pass}
+      DB_DATABASE: gym_track_db
+      JWT_SECRET: ${JWT_SECRET:?Falta JWT_SECRET en el .env de la raiz. Copia .env.example como .env y llena las claves}
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - gymtrack-network
+
+  microservicio-acceso:
+    build: ./microservicio-acceso
+    container_name: gymtrack-acceso
+    restart: unless-stopped
+    environment:
+      PORT: 3007
+      NODE_ENV: production
+    networks:
+      - gymtrack-network
+
+  microservicio-calculadora:
+    build: ./microservicio-calculadora
+    container_name: gymtrack-calculadora
+    restart: unless-stopped
+    environment:
+      PORT: 3000
+      NODE_ENV: production
+    networks:
+      - gymtrack-network
+
+  microservicio-chat:
+    build: ./microservicio-chat
+    container_name: gymtrack-chat
+    restart: unless-stopped
+    environment:
+      PORT: 3006
+      NODE_ENV: production
+      # Para verificar el token de quien se suscribe a los avisos en tiempo real
+      BACKEND_URL: http://backend:80
+      EVENTOS_INTERNAL_KEY: ${EVENTOS_INTERNAL_KEY:?Falta EVENTOS_INTERNAL_KEY en el .env de la raiz}
+    networks:
+      - gymtrack-network
+
+  microservicio-notificaciones:
+    build: ./microservicio-notificaciones
+    container_name: gymtrack-notificaciones
+    restart: unless-stopped
+    # Usa los MAIL_* de backend/.env (o del .env de la raíz) para enviar correos
+    env_file:
+      - path: ./backend/.env
+        required: false
+      - path: ./.env
+        required: false
+    environment:
+      PORT: 3005
+      NODE_ENV: production
+      SMTP_SECURE: "false"
+    networks:
+      - gymtrack-network
+
+  microservicio-reportes:
+    build: ./microservicio-reportes
+    container_name: gymtrack-reportes
+    restart: unless-stopped
+    environment:
+      PORT: 5001
+      NODE_ENV: production
+    networks:
+      - gymtrack-network
+
+  microservicio-rutinas:
+    build: ./microservicio-rutinas
+    container_name: gymtrack-rutinas
+    restart: unless-stopped
+    environment:
+      PORT: 3008
+      NODE_ENV: production
+    networks:
+      - gymtrack-network
+
+# ─── Volumes ────────────────────────────────────────────────
+volumes:
+  gymtrack_mysql:
+    driver: local
+  gymtrack_storage:
+    driver: local
+
+# ─── Networks ───────────────────────────────────────────────
+networks:
+  gymtrack-network:
+    driver: bridge
