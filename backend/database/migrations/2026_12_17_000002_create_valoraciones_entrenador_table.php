@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unsignedTinyInteger('puntuacion');
             $table->text('comentario')->nullable();
             $table->timestamps();
-            $table->unique(['entrenador_user_id', 'cliente_user_id']);
+            $table->unique(['entrenador_user_id', 'cliente_user_id'], 'valoraciones_entrenador_unica');
         });
     }
 
