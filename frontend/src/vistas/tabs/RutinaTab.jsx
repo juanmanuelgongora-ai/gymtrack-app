@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Activity, Play, Calendar, Zap, ArrowRight, CheckCircle2, Dumbbell, Clock, ShieldCheck, ListChecks, X, Timer, Target, WifiOff, Wifi, Trophy } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useUser } from '../../logica/UserContext';
+import { avisarError } from '../../logica/dialogos';
+import ResultadoEntrenamiento from '../../componentes/ResultadoEntrenamiento';
 import '../../estilos/tabs.css';
 
 export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActivaData, onLogrosUnlocked }) {
@@ -32,6 +34,8 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
   // Estado de guardado de la sesión (faltaba declararlo: provocaba un ReferenceError
   // al pulsar "Finalizar Sesión" y el botón no hacía nada)
   const [isSaving, setIsSaving] = useState(false);
+  // Ventana de resultado (rutina completada, error al guardar o salir sin guardar)
+  const [resultado, setResultado] = useState(null);
   const [generateError, setGenerateError] = useState(null);
   const [showDataModal, setShowDataModal] = useState(false);
   const [missingFields, setMissingFields] = useState([]);
@@ -118,7 +122,7 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
   const handlePhysicalFormSubmit = (e) => {
     e.preventDefault();
     if (!physicalForm.peso || !physicalForm.estatura) {
-      alert('Por favor ingresa tu peso y estatura.');
+      avisarError('Faltan datos', 'Escribe tu peso y tu estatura para crear la rutina.');
       return;
     }
     handleGenerarRutina({
@@ -219,6 +223,9 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
       tiempo_descanso: isNaN(restTime) ? 60 : restTime
     });
 
+    // Al iniciar un ejercicio suelto desde "Detalles" también empieza a contar el tiempo
+    setSessionStartTime(prev => prev ?? Date.now());
+
     setCurrentWeight(ejercicio.peso_sugerido?.match(/\d+/)?.[0] || '');
     setCurrentReps(ejercicio.repeticiones?.match(/\d+/)?.[0] || '');
   };
@@ -233,16 +240,20 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
     }
 
     if (hasNewActivity) {
-      if (window.confirm("¿Deseas registrar este entrenamiento en tu historial antes de salir?")) {
-        finishAndSaveRoutine();
-        return;
-      }
+      setResultado({ tipo: 'salir' });
+      return;
     }
 
+    salirDelEjercicio();
+  };
+
+  const salirDelEjercicio = () => {
+    setResultado(null);
     setActiveExercise(null);
     setIsResting(false);
     setIsRoutineSequenceActive(false);
     setHasNewActivity(false);
+    setSessionStartTime(null);
   };
 
   const startFullRoutine = (dayPlan) => {
@@ -286,9 +297,23 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
     }
   };
 
-  const finishAndSaveRoutine = async () => {
+  // Cifras de la sesión para la ventana de resultado (solo los ejercicios del día entrenado)
+  const resumirSesion = (dia, progreso, minutos) => {
+    const ejercicios = dia.ejercicios || [];
+    const seriesDe = (ej) => progreso[ej.id || ej.nombre || ej.ejercicio_nombre]?.completedSets || [];
+    const series = ejercicios.flatMap(seriesDe);
+    return {
+      nombre: [dia.dia, dia.grupo_muscular].filter(Boolean).join(' · '),
+      completa: ejercicios.length > 0 && ejercicios.every(ej => seriesDe(ej).length >= (ej.series || 3)),
+      minutos,
+      series: series.length,
+      repeticiones: series.reduce((total, s) => total + (s.reps || 0), 0),
+      kilos: series.reduce((total, s) => total + (s.peso || 0) * (s.reps || 0), 0),
+    };
+  };
+
+  const finishAndSaveRoutine = () => {
     if (!activeDay || isSaving) return;
-    setIsSaving(true);
 
     let finalProgress = { ...exerciseProgress };
     if (activeExercise) {
@@ -300,6 +325,22 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
     const duracionMs = sessionStartTime ? (Date.now() - sessionStartTime) : 0;
     const duracionMinutos = Math.max(1, Math.round(duracionMs / 60000));
 
+    guardarSesion({
+      sesion: {
+        rutina_id: rutinaId,
+        dia_rutina: activeDay.dia || 'Día único',
+        duracion_minutos: duracionMinutos,
+        detalles_sesion: finalProgress
+      },
+      resumen: resumirSesion(activeDay, finalProgress, duracionMinutos)
+    });
+  };
+
+  // Envía la sesión. Si falla, la ventana conserva los datos para poder intentarlo de nuevo.
+  const guardarSesion = async ({ sesion, resumen }) => {
+    setIsSaving(true);
+    let siguiente;
+
     try {
       const response = await fetch('/api/entrenamientos/registrar', {
         method: 'POST',
@@ -308,39 +349,31 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
           'Authorization': `Bearer ${token}`,
           'Accept': 'application/json'
         },
-        body: JSON.stringify({
-          rutina_id: rutinaId,
-          dia_rutina: activeDay.dia || 'Día único',
-          duracion_minutos: duracionMinutos,
-          detalles_sesion: finalProgress
-        })
+        body: JSON.stringify(sesion)
       });
 
       const result = await response.json().catch(() => ({}));
       if (response.ok) {
         const logros = result.logros_desbloqueados || [];
+        // Los logros se muestran dentro de la ventana: aquí solo se actualizan los contadores
         if (onLogrosUnlocked) {
-          onLogrosUnlocked(logros);
+          onLogrosUnlocked(logros, { avisar: false });
         }
-        if (typeof result.message === 'string' && result.message.includes('completado')) {
-          alert(result.message);
-        } else if (logros.length === 0) {
-          alert("¡Entrenamiento guardado con éxito!");
-        }
+        // 201 = sesión nueva; 200 = ese día ya estaba registrado esta semana
+        siguiente = { tipo: response.status === 201 ? 'exito' : 'repetido', resumen, logros };
       } else if (response.status === 401) {
-        alert("Tu sesión expiró. Inicia sesión de nuevo para guardar el entrenamiento.");
+        siguiente = { tipo: 'error', resumen, mensaje: 'Tu sesión expiró. Inicia sesión de nuevo para guardar el entrenamiento.' };
       } else {
-        alert("Error al guardar: " + (result.message || `Error ${response.status}`));
+        siguiente = { tipo: 'error', resumen, mensaje: result.message || `El servidor respondió con el error ${response.status}.`, reintentar: { sesion, resumen } };
       }
     } catch (e) {
       console.error("Error saving routine session", e);
-      alert("No se pudo conectar con el servidor para guardar el entrenamiento.");
+      siguiente = { tipo: 'error', resumen, mensaje: 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.', reintentar: { sesion, resumen } };
     } finally {
       setIsSaving(false);
-      setIsRoutineSequenceActive(false);
-      setActiveExercise(null);
+      salirDelEjercicio();
       setActiveDay(null);
-      setHasNewActivity(false);
+      setResultado(siguiente);
     }
   };
 
@@ -752,6 +785,14 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
         )}
       </AnimatePresence>
 
+      <ResultadoEntrenamiento
+        datos={resultado}
+        guardando={isSaving}
+        onCerrar={() => setResultado(null)}
+        onGuardar={() => (resultado?.reintentar ? guardarSesion(resultado.reintentar) : finishAndSaveRoutine())}
+        onSalirSinGuardar={salirDelEjercicio}
+      />
+
       {/* Modal para completar datos físicos si la IA no pudo generar la rutina */}
       <AnimatePresence>
         {showDataModal && (
@@ -808,7 +849,7 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
               </p>
 
               <form onSubmit={handlePhysicalFormSubmit}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
+                <div className="r-grid-2" style={{ gap: '14px', marginBottom: '14px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.78rem', color: 'rgba(255,255,255,0.6)', marginBottom: '6px' }}>
                       Peso (kg) *
@@ -840,7 +881,7 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
+                <div className="r-grid-2" style={{ gap: '14px', marginBottom: '14px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.78rem', color: 'rgba(255,255,255,0.6)', marginBottom: '6px' }}>
                       Género
@@ -901,7 +942,7 @@ export default function RutinaTab({ autoStartPlan, setAutoStartPlan, rutinaActiv
                   </select>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '14px' }}>
+                <div className="r-grid-2" style={{ gap: '14px', marginBottom: '14px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.78rem', color: 'rgba(255,255,255,0.6)', marginBottom: '6px' }}>
                       ¿Lesiones o molestias?

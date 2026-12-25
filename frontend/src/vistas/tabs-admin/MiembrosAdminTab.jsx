@@ -269,15 +269,15 @@ const MiembrosAdminTab = () => {
     return (
         <div className="tab-container" style={{ animation: 'fadeIn 0.5s ease', width: '100%' }}>
             {notice && (
-                <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 1200, padding: '14px 20px', borderRadius: '12px', background: notice.type === 'error' ? 'rgba(255,77,77,0.15)' : 'rgba(46,204,113,0.15)', border: `1px solid ${notice.type === 'error' ? '#ff4d4d' : '#2ecc71'}`, color: notice.type === 'error' ? '#ff4d4d' : '#2ecc71', fontWeight: '600', fontSize: '14px', backdropFilter: 'blur(10px)' }}>
+                <div style={{ position: 'fixed', top: '24px', right: '24px', maxWidth: 'calc(100vw - 48px)', zIndex: 1200, padding: '14px 20px', borderRadius: '12px', background: notice.type === 'error' ? 'rgba(255,77,77,0.15)' : 'rgba(46,204,113,0.15)', border: `1px solid ${notice.type === 'error' ? '#ff4d4d' : '#2ecc71'}`, color: notice.type === 'error' ? '#ff4d4d' : '#2ecc71', fontWeight: '600', fontSize: '14px', backdropFilter: 'blur(10px)' }}>
                     {notice.text}
                 </div>
             )}
 
             {/* Header Actions */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '48px' }}>
-                <h1 className="glow-text" style={{ fontSize: '3.5rem', margin: 0 }}>Miembros</h1>
-                <div style={{ display: 'flex', gap: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: 'clamp(24px, 3.5vw, 48px)' }}>
+                <h1 className="glow-text" style={{ fontSize: 'clamp(1.9rem, 6vw, 3.5rem)', margin: 0 }}>Miembros</h1>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
                     <button
                         onClick={() => { setFormError(''); setShowAddModal(true); }}
                         style={actionButtonStyle('rgba(46,204,113,0.1)', '#2ecc71')}
@@ -294,16 +294,16 @@ const MiembrosAdminTab = () => {
             </div>
 
             {/* Stats Bar */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '32px', marginBottom: '48px' }}>
+            <div className="r-grid-4" style={{ gap: 'clamp(16px, 2.5vw, 32px)', marginBottom: 'clamp(24px, 3.5vw, 48px)' }}>
                 {stats.map((stat, idx) => (
-                    <div key={idx} className="glass-panel" style={{ padding: '32px', borderRadius: '24px', transition: 'transform 0.3s ease' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                            <div style={{ color: '#ff8c42', background: 'rgba(255,140,66,0.1)', padding: '16px', borderRadius: '16px' }}>
+                    <div key={idx} className="glass-panel" style={{ padding: 'clamp(16px, 2.5vw, 32px)', borderRadius: '24px', transition: 'transform 0.3s ease' }}>
+                        <div className="r-indicador" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                            <div style={{ color: '#ff8c42', background: 'rgba(255,140,66,0.1)', padding: 'clamp(10px, 1.2vw, 16px)', borderRadius: '16px' }}>
                                 {stat.icon}
                             </div>
                             <div>
                                 <p style={{ color: '#888', fontSize: '14px', margin: '0 0 6px 0', fontWeight: '500' }}>{stat.label}</p>
-                                <h2 style={{ fontSize: '32px', margin: '0 0 4px 0', fontWeight: '800' }}>{stat.value}</h2>
+                                <h2 style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', margin: '0 0 4px 0', fontWeight: '800' }}>{stat.value}</h2>
                                 <p style={{ color: '#666', fontSize: '12px', margin: 0 }}>{stat.detail}</p>
                             </div>
                         </div>
@@ -312,8 +312,8 @@ const MiembrosAdminTab = () => {
             </div>
 
             {/* Search & Filter */}
-            <div style={{ display: 'flex', gap: '20px', marginBottom: '40px' }}>
-                <div style={{ position: 'relative', flex: 1 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 20px', marginBottom: '40px' }}>
+                <div style={{ position: 'relative', flex: '1 1 260px' }}>
                     <Search style={{ position: 'absolute', left: '20px', top: '50%', transform: 'translateY(-50%)', color: '#666' }} size={24} />
                     <input
                         placeholder="Buscar por nombre o email..."
@@ -358,11 +358,12 @@ const MiembrosAdminTab = () => {
             {/* Members Table */}
             <div className="glass-panel" style={{ borderRadius: '24px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.2)' }}>
                 {loading ? (
-                    <div style={{ padding: '40px', textAlign: 'center', color: '#666' }}>
+                    <div style={{ padding: 'clamp(18px, 3vw, 40px)', textAlign: 'center', color: '#666' }}>
                         <Loader2 className="animate-spin" style={{ margin: '0 auto 16px' }} />
                         Cargando miembros...
                     </div>
                 ) : (
+                    <div className="r-tabla">
                     <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                         <thead>
                             <tr style={{ background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
@@ -376,7 +377,7 @@ const MiembrosAdminTab = () => {
                         </thead>
                         <tbody>
                             {filteredMembers.length === 0 && (
-                                <tr><td colSpan={6} style={{ padding: '40px', textAlign: 'center', color: '#666' }}>No hay miembros que coincidan con la búsqueda o los filtros.</td></tr>
+                                <tr><td colSpan={6} style={{ padding: 'clamp(18px, 3vw, 40px)', textAlign: 'center', color: '#666' }}>No hay miembros que coincidan con la búsqueda o los filtros.</td></tr>
                             )}
                             {filteredMembers.map((member) => (
                                 <tr key={member.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)', transition: 'background 0.2s' }} onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.02)'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
@@ -391,13 +392,14 @@ const MiembrosAdminTab = () => {
                                             </div>
                                         </div>
                                     </td>
-                                    <td style={{ padding: '20px' }}>
+                                    <td data-label="Contacto" style={{ padding: '20px' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#888', fontSize: '12px' }}>
                                             <Mail size={12} /> {member.email}
                                         </div>
                                     </td>
-                                    <td style={{ padding: '20px' }}><span style={badgeStyle(member.rol)}>{member.rol}</span></td>
-                                    <td style={{ padding: '20px', fontSize: '12px' }}>
+                                    <td data-label="Rol" style={{ padding: '20px' }}><span style={badgeStyle(member.rol)}>{member.rol}</span></td>
+                                    <td data-label="Membresía" style={{ padding: '20px', fontSize: '12px' }}>
+                                        <div>
                                         {member.rol === 'cliente' ? (
                                             member.membresia_vence ? (
                                                 <span style={{ color: member.membresia_activa ? '#2ecc71' : '#ff4d4d', fontWeight: '600' }}>
@@ -417,8 +419,9 @@ const MiembrosAdminTab = () => {
                                                 ★ {member.valoraciones_total > 0 ? `${member.valoracion_promedio} (${member.valoraciones_total})` : <span style={{ color: '#666', fontWeight: 400 }}>Sin valoraciones</span>}
                                             </div>
                                         )}
+                                        </div>
                                     </td>
-                                    <td style={{ padding: '20px' }}>
+                                    <td data-label="Estado" style={{ padding: '20px' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                             <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: member.activo ? '#2ecc71' : '#ff4d4d' }}></div>
                                             <span style={{ color: member.activo ? '#2ecc71' : '#ff4d4d', fontSize: '12px', fontWeight: '600' }}>
@@ -426,7 +429,7 @@ const MiembrosAdminTab = () => {
                                             </span>
                                         </div>
                                     </td>
-                                    <td style={{ padding: '20px' }}>
+                                    <td data-label="Acciones" style={{ padding: '20px' }}>
                                         <div style={{ display: 'flex', gap: '8px' }}>
                                         <button
                                             onClick={() => abrirEdicion(member)}
@@ -458,13 +461,14 @@ const MiembrosAdminTab = () => {
                             ))}
                         </tbody>
                     </table>
+                    </div>
                 )}
             </div>
 
             {/* Add Member Modal */}
             {showAddModal && (
-                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
-                    <div className="glass-panel" style={{ width: '400px', padding: '32px', borderRadius: '24px', border: '1px solid rgba(255,140,66,0.2)' }}>
+                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', padding: '16px', background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
+                    <div className="glass-panel r-modal" style={{ width: '100%', maxWidth: '400px', padding: 'clamp(16px, 2.5vw, 32px)', borderRadius: '24px', border: '1px solid rgba(255,140,66,0.2)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
                             <div>
                                 <h2 style={{ margin: 0, fontSize: '24px', fontWeight: '800', background: 'var(--primary-gradient)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Añadir Miembro</h2>
@@ -649,8 +653,8 @@ const MiembrosAdminTab = () => {
 
             {/* Edit Member Modal */}
             {editMember && (
-                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
-                    <div className="glass-panel" style={{ width: '420px', padding: '32px', borderRadius: '24px', border: '1px solid rgba(255,140,66,0.2)' }}>
+                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', padding: '16px', background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
+                    <div className="glass-panel r-modal" style={{ width: '100%', maxWidth: '420px', padding: 'clamp(16px, 2.5vw, 32px)', borderRadius: '24px', border: '1px solid rgba(255,140,66,0.2)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                             <div>
                                 <h2 style={{ margin: 0, fontSize: '22px', fontWeight: '800' }}>Editar miembro</h2>
@@ -695,8 +699,8 @@ const MiembrosAdminTab = () => {
 
             {/* Confirmation Modal */}
             {showConfirmModal && (
-                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
-                    <div className="glass-panel" style={{ width: '360px', padding: '32px', borderRadius: '24px', textAlign: 'center' }}>
+                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', padding: '16px', background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
+                    <div className="glass-panel r-modal" style={{ width: '100%', maxWidth: '360px', padding: 'clamp(16px, 2.5vw, 32px)', borderRadius: '24px', textAlign: 'center' }}>
                         <div style={{ background: showConfirmModal.activo ? 'rgba(255,77,77,0.1)' : 'rgba(46,204,113,0.1)', color: showConfirmModal.activo ? '#ff4d4d' : '#2ecc71', width: '64px', height: '64px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
                             <AlertTriangle size={32} />
                         </div>

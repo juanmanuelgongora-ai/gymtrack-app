@@ -103,14 +103,14 @@ const ClasesTab = () => {
     return (
         <div className="tab-container" style={{ animation: 'fadeIn 0.5s ease', padding: '20px 0' }}>
             {aviso && (
-                <div style={{ position: 'fixed', top: '90px', right: '24px', zIndex: 1200, padding: '14px 20px', borderRadius: '12px', background: aviso.type === 'error' ? 'rgba(239,68,68,0.15)' : 'rgba(34,197,94,0.15)', border: `1px solid ${aviso.type === 'error' ? '#ef4444' : '#22c55e'}`, color: aviso.type === 'error' ? '#ef4444' : '#22c55e', fontWeight: 600, fontSize: '14px', backdropFilter: 'blur(10px)' }}>
+                <div style={{ position: 'fixed', top: '90px', right: '24px', maxWidth: 'calc(100vw - 48px)', zIndex: 1200, padding: '14px 20px', borderRadius: '12px', background: aviso.type === 'error' ? 'rgba(239,68,68,0.15)' : 'rgba(34,197,94,0.15)', border: `1px solid ${aviso.type === 'error' ? '#ef4444' : '#22c55e'}`, color: aviso.type === 'error' ? '#ef4444' : '#22c55e', fontWeight: 600, fontSize: '14px', backdropFilter: 'blur(10px)' }}>
                     {aviso.text}
                 </div>
             )}
 
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '16px', marginBottom: '28px' }}>
                 <div>
-                    <h1 className="glow-text" style={{ margin: 0, fontSize: '2.4rem' }}>Clases grupales</h1>
+                    <h1 className="glow-text" style={{ margin: 0, fontSize: 'clamp(1.7rem, 5vw, 2.4rem)' }}>Clases grupales</h1>
                     <p style={{ color: '#aaa', margin: '8px 0 0' }}>
                         Reserva tu cupo en las clases del gimnasio. Tienes <b style={{ color: '#ff6b35' }}>{misReservas}</b> {misReservas === 1 ? 'reserva activa' : 'reservas activas'}
                         {plan?.nombre && (limiteClases == null
@@ -118,7 +118,7 @@ const ClasesTab = () => {
                             : <> de <b style={{ color: '#ff6b35' }}>{limiteClases}</b> que permite tu {plan.nombre}.</>)}
                     </p>
                 </div>
-                <div style={{ display: 'flex', gap: '10px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                     <button className={soloMias ? 'primary-btn' : 'secondary-btn'} onClick={() => setSoloMias(v => !v)} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <CheckCircle2 size={16} /> {soloMias ? 'Mostrando mis reservas' : 'Ver solo mis reservas'}
                     </button>
@@ -133,14 +133,14 @@ const ClasesTab = () => {
                     <Loader2 size={40} className="animate-spin" />
                 </div>
             ) : error ? (
-                <div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', color: '#ef4444', textAlign: 'center' }}>{error}</div>
+                <div className="glass-panel" style={{ padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px', color: '#ef4444', textAlign: 'center' }}>{error}</div>
             ) : visibles.length === 0 ? (
                 <div className="glass-panel" style={{ padding: '50px 30px', borderRadius: '16px', textAlign: 'center', color: '#aaa' }}>
                     <Calendar size={40} color="#ff6b35" style={{ marginBottom: '12px' }} />
                     <p style={{ margin: 0 }}>{soloMias ? 'Aún no has reservado ninguna clase.' : 'No hay clases programadas por ahora. Vuelve pronto.'}</p>
                 </div>
             ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))', gap: '20px' }}>
                     {visibles.map(clase => {
                         const inscritos = Number(clase.inscritos) || 0;
                         const capacidad = Number(clase.capacidad_max) || 0;

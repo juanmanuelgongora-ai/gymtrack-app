@@ -11,6 +11,7 @@ import {
     FileText,
     Clock
 } from 'lucide-react';
+import { avisarError } from '../../logica/dialogos';
 
 const API_URL = '/api';
 
@@ -65,11 +66,11 @@ const SolicitudesEntrenadorTab = () => {
                 fetchPendientes();
             } else {
                 const data = await res.json().catch(() => ({}));
-                alert(data.message || 'No se pudo aprobar la solicitud.');
+                avisarError('No se pudo aprobar la solicitud', data.message || 'Inténtalo de nuevo.');
             }
         } catch (error) {
             console.error('Error approving:', error);
-            alert('Error de conexión al aprobar la solicitud.');
+            avisarError('No se pudo aprobar la solicitud');
         }
     };
 
@@ -94,11 +95,11 @@ const SolicitudesEntrenadorTab = () => {
                 // p. ej. motivo vacío: antes no pasaba nada al pulsar "Rechazar"
                 const data = await res.json().catch(() => ({}));
                 const primero = data.errors ? Object.values(data.errors)[0]?.[0] : null;
-                alert(primero || data.message || 'No se pudo rechazar la solicitud.');
+                avisarError('No se pudo rechazar la solicitud', primero || data.message || 'Inténtalo de nuevo.');
             }
         } catch (error) {
             console.error('Error rejecting:', error);
-            alert('Error de conexión al rechazar la solicitud.');
+            avisarError('No se pudo rechazar la solicitud');
         }
     };
 
@@ -122,24 +123,24 @@ const SolicitudesEntrenadorTab = () => {
                 a.click();
                 window.URL.revokeObjectURL(url);
             } else {
-                alert('No se pudo descargar el archivo u ocurrió un error.');
+                avisarError('No se pudo descargar el certificado', 'Es posible que el archivo ya no exista. Inténtalo de nuevo.');
             }
         } catch (error) {
             console.error('Error downloading:', error);
-            alert('Error al intentar descargar el archivo.');
+            avisarError('No se pudo descargar el certificado');
         }
     };
 
     return (
         <div className="tab-container" style={{ animation: 'fadeIn 0.5s ease', width: '100%' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '48px' }}>
-                <h1 className="glow-text" style={{ fontSize: '3.5rem', margin: 0 }}>Solicitudes</h1>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: 'clamp(24px, 3.5vw, 48px)' }}>
+                <h1 className="glow-text" style={{ fontSize: 'clamp(1.9rem, 6vw, 3.5rem)', margin: 0 }}>Solicitudes</h1>
             </div>
 
             {loading ? (
-                <div style={{ textAlign: 'center', padding: '40px', color: '#ff8c42' }}>Cargando solicitudes pendientes...</div>
+                <div style={{ textAlign: 'center', padding: 'clamp(18px, 3vw, 40px)', color: '#ff8c42' }}>Cargando solicitudes pendientes...</div>
             ) : pendientes.length === 0 && !selectedEntrenador ? (
-                <div className="glass-panel" style={{ padding: '60px', textAlign: 'center', borderRadius: '24px' }}>
+                <div className="glass-panel" style={{ padding: 'clamp(24px, 4.5vw, 60px)', textAlign: 'center', borderRadius: '24px' }}>
                     <CheckCircle size={64} style={{ color: '#2ecc71', marginBottom: '20px' }} />
                     <h2 style={{ fontSize: '24px', margin: 0 }}>Todo al día</h2>
                     <p style={{ color: '#aaa', marginTop: '10px' }}>No hay solicitudes de entrenadores pendientes de revisión.</p>
@@ -147,22 +148,22 @@ const SolicitudesEntrenadorTab = () => {
             ) : null}
 
             {selectedEntrenador ? (
-                <div className="glass-panel" style={{ padding: '40px', borderRadius: '24px', position: 'relative' }}>
+                <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', borderRadius: '24px', position: 'relative' }}>
                     <button
                         onClick={() => { setSelectedEntrenador(null); setShowRechazoDialog(false); }}
                         style={{ position: 'absolute', top: '20px', left: '20px', background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         Volver
                     </button>
 
-                    <div style={{ display: 'flex', gap: '40px', marginTop: '30px' }}>
-                        <div style={{ flex: 1 }}>
-                            <h2 style={{ fontSize: '28px', margin: '0 0 8px 0' }}>{selectedEntrenador.user?.nombre} {selectedEntrenador.user?.apellido}</h2>
-                            <p style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#aaa' }}><Mail size={16} /> {selectedEntrenador.user?.email}</p>
+                    <div className="r-split" style={{ '--cols': 'minmax(0, 1fr) 380px', gap: 'clamp(20px, 3vw, 40px)', marginTop: '30px' }}>
+                        <div>
+                            <h2 style={{ fontSize: 'clamp(22px, 2.4vw, 28px)', margin: '0 0 8px 0' }}>{selectedEntrenador.user?.nombre} {selectedEntrenador.user?.apellido}</h2>
+                            <p style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#aaa', overflowWrap: 'anywhere' }}><Mail size={16} /> <span style={{ minWidth: 0 }}>{selectedEntrenador.user?.email}</span></p>
 
                             <div style={{ marginTop: '30px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
                                 <div style={{ background: 'rgba(255,255,255,0.02)', padding: '20px', borderRadius: '16px' }}>
                                     <h4 style={{ margin: '0 0 10px 0', color: '#ff8c42', display: 'flex', alignItems: 'center', gap: '8px' }}><User size={18} /> Datos Personales</h4>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                                    <div className="r-grid-2" style={{ gap: '8px' }}>
                                         <p><strong>Edad:</strong> {selectedEntrenador.edad || 'N/A'}</p>
                                         <p><strong>Género:</strong> {selectedEntrenador.genero || 'N/A'}</p>
                                         <p><strong>Contacto:</strong> {selectedEntrenador.contacto || 'N/A'}</p>
@@ -195,8 +196,8 @@ const SolicitudesEntrenadorTab = () => {
                             </div>
                         </div>
 
-                        <div style={{ width: '380px' }}>
-                            <div className="glass-panel" style={{ padding: '32px', borderRadius: '24px', position: 'sticky', top: '24px', border: '1px solid rgba(255,140,66,0.3)', boxShadow: '0 10px 40px rgba(0,0,0,0.4)', background: 'linear-gradient(145deg, rgba(20,20,20,0.95), rgba(10,10,10,0.98))' }}>
+                        <div>
+                            <div className="glass-panel" style={{ padding: 'clamp(16px, 2.5vw, 32px)', borderRadius: '24px', position: 'sticky', top: '24px', border: '1px solid rgba(255,140,66,0.3)', boxShadow: '0 10px 40px rgba(0,0,0,0.4)', background: 'linear-gradient(145deg, rgba(20,20,20,0.95), rgba(10,10,10,0.98))' }}>
                                 <h3 style={{ margin: '0 0 24px 0', fontSize: '20px', display: 'flex', alignItems: 'center', gap: '8px', color: '#ff8c42' }}>
                                     <CheckCircle size={22} /> Decisión Final
                                 </h3>
@@ -256,11 +257,11 @@ const SolicitudesEntrenadorTab = () => {
                     </div>
                 </div>
             ) : pendientes.length > 0 ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '24px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 350px), 1fr))', gap: '24px' }}>
                     {pendientes.map((entrenador) => (
                         <div key={entrenador.id} className="glass-panel" style={{ padding: '24px', borderRadius: '20px', cursor: 'pointer', transition: 'transform 0.2s' }} onClick={() => setSelectedEntrenador(entrenador)} onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-5px)'} onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '20px' }}>
-                                <div style={{ width: '50px', height: '50px', background: 'rgba(255,140,66,0.1)', color: '#ff8c42', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                <div style={{ width: '50px', height: '50px', flexShrink: 0, background: 'rgba(255,140,66,0.1)', color: '#ff8c42', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                     <User size={24} />
                                 </div>
                                 <div>

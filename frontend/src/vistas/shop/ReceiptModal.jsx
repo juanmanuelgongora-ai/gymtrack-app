@@ -14,7 +14,7 @@ const ReceiptModal = ({ transaction, plan, onClose }) => {
             zIndex: 1000, padding: '20px'
         }}>
             <div className="glass-panel" style={{
-                maxWidth: '480px', width: '100%', padding: '40px',
+                maxWidth: '480px', width: '100%', maxHeight: 'calc(100vh - 40px)', overflowY: 'auto', padding: 'clamp(18px, 3vw, 40px)',
                 borderRadius: '24px', position: 'relative',
                 animation: 'slideUp 0.3s ease-out'
             }}>
@@ -52,19 +52,19 @@ const ReceiptModal = ({ transaction, plan, onClose }) => {
                     </h3>
 
                     <div style={{ display: 'grid', gap: '16px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                             <span style={{ color: '#888', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <FileText size={14} /> ID Transacción
                             </span>
                             <span style={{ fontWeight: '600', fontSize: '14px' }}>{transaction.id.substring(0, 8).toUpperCase()}</span>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                             <span style={{ color: '#888', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <Calendar size={14} /> Fecha y Hora
                             </span>
                             <span style={{ fontWeight: '600', fontSize: '14px' }}>{new Date(transaction.fecha).toLocaleString('es-CO')}</span>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                             <span style={{ color: '#888', fontSize: '14px' }}>Estado</span>
                             <span style={{
                                 fontWeight: '600', fontSize: '14px', textTransform: 'capitalize',
@@ -73,11 +73,11 @@ const ReceiptModal = ({ transaction, plan, onClose }) => {
                                 {transaction.estado}
                             </span>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                             <span style={{ color: '#888', fontSize: '14px' }}>Concepto</span>
                             <span style={{ fontWeight: '600', fontSize: '14px' }}>{transaction.concepto}</span>
                         </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                             <span style={{ color: '#888', fontSize: '14px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                                 <CreditCard size={14} /> Método de Pago
                             </span>
@@ -86,7 +86,7 @@ const ReceiptModal = ({ transaction, plan, onClose }) => {
                             </span>
                         </div>
                         <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)', margin: '8px 0' }}></div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
                             <span style={{ color: '#fff', fontSize: '16px', fontWeight: 'bold' }}>Total Pagado</span>
                             <span style={{ color: '#2ecc71', fontSize: '20px', fontWeight: '900' }}>
                                 ${parseFloat(transaction.monto).toLocaleString('es-CO')}
@@ -96,7 +96,7 @@ const ReceiptModal = ({ transaction, plan, onClose }) => {
                 </div>
 
                 {/* Actions */}
-                <div style={{ display: 'flex', gap: '16px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
                     <button
                         className="secondary-btn"
                         style={{ flex: 1, padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}

@@ -1,0 +1,152 @@
+/* Ventana de avisos y confirmaciones de toda la app (reemplaza los mensajes del navegador) */
+.ventana-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 10000; /* por encima del botón del chat (9999) */
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.82);
+  backdrop-filter: blur(12px);
+}
+
+.ventana {
+  --tono: #ff8c42;
+  --tono-suave: rgba(255, 140, 66, 0.14);
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 36px 28px 28px;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(circle at 50% 0, var(--tono-suave), transparent 60%), #16161a;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.55);
+}
+
+.ventana-exito {
+  --tono: #10b981;
+  --tono-suave: rgba(16, 185, 129, 0.16);
+}
+
+.ventana-error {
+  --tono: #f87171;
+  --tono-suave: rgba(248, 113, 113, 0.14);
+}
+
+.ventana-cerrar {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ventana-icono {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 20px;
+}
+
+.ventana-circulo {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  color: var(--tono);
+  background: var(--tono-suave);
+  border: 2px solid var(--tono);
+  border-radius: 50%;
+}
+
+.ventana-antetitulo {
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.ventana h2 {
+  margin: 0;
+  font-size: clamp(1.35rem, 5.5vw, 1.65rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.ventana-texto {
+  margin: 10px auto 0;
+  max-width: 34ch;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #b9b9c0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ventana-botones {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.ventana-botones button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.2s, filter 0.2s;
+}
+
+.ventana-principal { background: linear-gradient(135deg, #ff6b35, #e85d04); }
+.ventana-peligro { background: #dc2626; }
+.ventana-principal:hover,
+.ventana-peligro:hover { filter: brightness(1.08); }
+
+.ventana-botones .ventana-secundario {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.ventana-secundario:hover { background: rgba(255, 255, 255, 0.1); }
+
+.ventana button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.ventana button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+@media (max-width: 359px) {
+  .ventana { padding: 28px 18px 20px; }
+}
+
+/* Celular acostado: todo más compacto para que quepan los botones */
+@media (max-height: 520px) {
+  .ventana { padding: 20px 24px; }
+  .ventana-icono { margin-bottom: 12px; }
+  .ventana-circulo { width: 56px; height: 56px; }
+  .ventana-circulo svg { width: 26px; height: 26px; }
+  .ventana-botones { margin-top: 14px; }
+}

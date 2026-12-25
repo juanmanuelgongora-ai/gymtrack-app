@@ -67,7 +67,7 @@ const PaymentModal = ({ plan, onClose, onConfirm, paymentError, procesando = fal
         <div className="overlay" style={{ zIndex: 1000 }}>
             <div className="payment-modal" style={{ width: '100%', maxWidth: '500px', maxHeight: '90vh', overflowY: 'auto' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px', alignItems: 'center' }}>
-                    <h2 style={{ fontSize: '1.8rem', margin: 0 }}>Finalizar Pago</h2>
+                    <h2 style={{ fontSize: 'clamp(1.4rem, 5vw, 1.8rem)', margin: 0 }}>Finalizar Pago</h2>
                     {!procesando && <div style={{ cursor: 'pointer', color: '#666', fontSize: '24px' }} onClick={onClose}>✕</div>}
                 </div>
 
@@ -76,7 +76,7 @@ const PaymentModal = ({ plan, onClose, onConfirm, paymentError, procesando = fal
                         <span style={{ color: '#888' }}>Membresía:</span>
                         <span style={{ fontWeight: '700' }}>{plan.name}</span>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.2rem', fontWeight: 700, color: '#ff8c42', borderTop: '1px solid rgba(255,140,66,0.1)', paddingTop: '12px', marginTop: '12px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', justifyContent: 'space-between', fontSize: '1.2rem', fontWeight: 700, color: '#ff8c42', borderTop: '1px solid rgba(255,140,66,0.1)', paddingTop: '12px', marginTop: '12px' }}>
                         <span>Total a Pagar:</span>
                         <span>$ {plan.price.toLocaleString('es-CO')} COP</span>
                     </div>

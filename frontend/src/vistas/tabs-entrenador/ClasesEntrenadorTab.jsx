@@ -101,7 +101,7 @@ const ClasesEntrenadorTab = () => {
 
     return (
         <div style={{ animation: 'fadeIn 0.5s ease' }}>
-            <header style={{ marginBottom: '40px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <header style={{ marginBottom: 'clamp(20px, 3vw, 40px)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
                     <h1 className="glow-text">Mis Clases</h1>
                     <p style={{ color: '#888' }}>Gestiona tus sesiones grupales y supervisa el aforo.</p>
@@ -120,10 +120,10 @@ const ClasesEntrenadorTab = () => {
                 </div>
             )}
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(350px, 1fr))', gap: '24px' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 350px), 1fr))', gap: '24px' }}>
                 {clases.length > 0 ? clases.map((clase) => (
                     <div key={clase.id} className="glass-panel" style={{
-                        padding: '30px',
+                        padding: 'clamp(16px, 2.6vw, 30px)',
                         borderRadius: '24px',
                         borderLeft: `6px solid ${clase.color || '#ff6b35'}`,
                         position: 'relative',
@@ -185,7 +185,7 @@ const ClasesEntrenadorTab = () => {
                                     ? <span style={{ color: '#666', fontSize: '13px' }}>Aún no hay clientes inscritos.</span>
                                     : <ul style={{ margin: 0, paddingLeft: '18px', color: '#ccc', fontSize: '13px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                                         {inscritosAbiertos[clase.id].map((p, i) => (
-                                            <li key={i}>{p.nombre}{p.email && <span style={{ color: '#666' }}> · {p.email}</span>}</li>
+                                            <li key={i} style={{ overflowWrap: 'anywhere' }}>{p.nombre}{p.email && <span style={{ color: '#666' }}> · {p.email}</span>}</li>
                                         ))}
                                     </ul>
                             )}
@@ -250,7 +250,7 @@ const ClasesEntrenadorTab = () => {
                         </div>
                     </div>
                 )) : (
-                    <div className="glass-panel" style={{ padding: '60px', textAlign: 'center', gridColumn: '1 / -1', color: '#666' }}>
+                    <div className="glass-panel" style={{ padding: 'clamp(24px, 4.5vw, 60px)', textAlign: 'center', gridColumn: '1 / -1', color: '#666' }}>
                         <Calendar size={48} style={{ marginBottom: '20px', opacity: 0.3 }} />
                         <p>No tienes clases asignadas. El administrador las asigna desde su panel.</p>
                     </div>

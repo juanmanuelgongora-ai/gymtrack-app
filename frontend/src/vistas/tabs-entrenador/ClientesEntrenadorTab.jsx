@@ -128,7 +128,7 @@ export default function ClientesEntrenadorTab() {
 
   return (
     <div className="tab-container" style={{ animation: 'fadeIn 0.5s ease', display: 'flex', flexDirection: 'column', height: '100%' }}>
-      <header className="tab-header" style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+      <header className="tab-header" style={{ marginBottom: '24px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '16px' }}>
         <div>
           <h1 className="glow-text flex-align-center gap-12">
             <Users size={28} color="#ff6b35" /> Gestión de Clientes
@@ -153,8 +153,8 @@ export default function ClientesEntrenadorTab() {
 
       {/* Modal Añadir Cliente */}
       {showAddModal && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', backdropFilter: 'blur(4px)' }}>
-          <div className="glass-panel" style={{ width: '100%', maxWidth: '400px', padding: '24px', borderRadius: '16px', animation: 'fadeIn 0.3s ease' }}>
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.7)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '16px', backdropFilter: 'blur(4px)' }}>
+          <div className="glass-panel r-modal" style={{ width: '100%', maxWidth: '400px', padding: '24px', borderRadius: '16px', animation: 'fadeIn 0.3s ease' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
               <h3 style={{ margin: 0, color: '#fff', fontSize: '20px' }}>Invitar Nuevo Cliente</h3>
               <X size={20} color="#aaa" style={{ cursor: 'pointer' }} onClick={() => setShowAddModal(false)} />
@@ -178,9 +178,9 @@ export default function ClientesEntrenadorTab() {
         </div>
       )}
 
-      <div style={{ display: 'flex', gap: '24px', flex: 1, minHeight: '600px' }}>
+      <div className={`r-maestro-detalle ${selectedClient ? 'con-cliente' : ''}`}>
         {/* Lista de Clientes (Sidebar) */}
-        <div className="glass-panel" style={{ width: '300px', display: 'flex', flexDirection: 'column' }}>
+        <div className="glass-panel r-maestro">
           <div style={{ padding: '20px', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
             <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
               <Search size={18} color="#aaa" style={{ position: 'absolute', left: '16px' }} />
@@ -194,7 +194,7 @@ export default function ClientesEntrenadorTab() {
               />
             </div>
           </div>
-          <div style={{ overflowY: 'auto', flex: 1, padding: '10px' }}>
+          <div className="r-maestro-lista" style={{ overflowY: 'auto', flex: 1, padding: '10px' }}>
             {loading ? (
               <div style={{ textAlign: 'center', padding: '40px 20px', color: '#666' }}>
                 <p>Cargando clientes...</p>
@@ -241,18 +241,18 @@ export default function ClientesEntrenadorTab() {
         </div>
 
         {/* Área Principal */}
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        <div className="r-detalle">
           {selectedClient ? (
             <div style={{ animation: 'fadeIn 0.4s ease' }}>
               {/* Info Básica */}
               <div className="glass-panel p-24 mb-24" style={{ display: 'flex', alignItems: 'center', gap: '20px', position: 'relative' }}>
                 <button onClick={() => setSelectedClient(null)} style={{ position: 'absolute', top: '16px', right: '16px', background: 'transparent', border: 'none', color: '#aaa', cursor: 'pointer' }}><X size={20} /></button>
-                <div style={{ width: '80px', height: '80px', borderRadius: '50%', background: 'linear-gradient(135deg, #ff6b35, #ff8c42)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '28px', fontWeight: 'bold' }}>
+                <div style={{ width: 'clamp(52px, 7vw, 80px)', aspectRatio: '1', flexShrink: 0, borderRadius: '50%', background: 'linear-gradient(135deg, #ff6b35, #ff8c42)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '28px', fontWeight: 'bold' }}>
                   {selectedClient.name.charAt(0)}
                 </div>
-                <div>
-                  <h2 style={{ margin: '0 0 4px 0', color: '#fff', fontSize: '24px' }}>{selectedClient.name}</h2>
-                  <div style={{ display: 'flex', gap: '16px', color: '#aaa', fontSize: '14px', flexWrap: 'wrap' }}>
+                <div style={{ minWidth: 0, overflowWrap: 'anywhere' }}>
+                  <h2 style={{ margin: '0 24px 4px 0', color: '#fff', fontSize: 'clamp(18px, 2.4vw, 24px)' }}>{selectedClient.name}</h2>
+                  <div style={{ display: 'flex', gap: '4px 16px', color: '#aaa', fontSize: '14px', flexWrap: 'wrap' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Mail size={14} /> {selectedClient.email}</span>
                     <span>Edad: {selectedClient.age} años</span>
                     <span style={{ color: '#4ade80' }}>Plan: {selectedClient.plan}</span>
@@ -288,7 +288,7 @@ export default function ClientesEntrenadorTab() {
                           <Edit3 size={16} /> Actualizar Perfil
                         </button>
                       ) : (
-                        <div style={{ display: 'flex', gap: '10px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                           <button className="secondary-btn btn-sm" onClick={() => { setIsEditingHealth(false); setHealthFormData(selectedClient.healthInfo); }}>
                             <X size={16} /> Cancelar
                           </button>
@@ -354,7 +354,7 @@ export default function ClientesEntrenadorTab() {
                   <div className="glass-panel p-24 mb-24">
                     <h3 className="section-title flex-align-center gap-12 mb-24"><Scale size={20} color="#ff6b35" /> Métricas Corporales Actuales</h3>
                     {selectedClient.metricas && selectedClient.metricas.length > 0 ? (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px' }}>
+                      <div className="r-grid-4" style={{ gap: '16px' }}>
                         {(() => {
                           const latest = selectedClient.metricas[0];
                           return (
@@ -387,7 +387,7 @@ export default function ClientesEntrenadorTab() {
                   <div className="glass-panel p-24">
                     <h3 className="section-title flex-align-center gap-12 mb-24"><Target size={20} color="#4ade80" /> Objetivos Activos</h3>
                     {selectedClient.objetivos && selectedClient.objetivos.length > 0 ? (
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px' }}>
+                      <div className="r-grid-2" style={{ gap: '16px' }}>
                         {selectedClient.objetivos.map(obj => (
                           <div key={obj.id} style={{ background: 'rgba(255,255,255,0.02)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                             <h4 style={{ margin: '0 0 8px 0', color: '#fff' }}>{obj.titulo}</h4>
@@ -416,13 +416,13 @@ export default function ClientesEntrenadorTab() {
                 // SVG Line Chart helper
                 const LineChart = ({ data, valueKey, color }) => {
                   if (!data || data.length < 2) return (
-                    <div style={{ textAlign: 'center', padding: '40px', color: '#555', fontSize: 13 }}>
+                    <div style={{ textAlign: 'center', padding: 'clamp(18px, 3vw, 40px)', color: '#555', fontSize: 13 }}>
                       Se necesitan al menos 2 mediciones para mostrar el gráfico.
                     </div>
                   );
                   const W = 420, H = 140, pad = { top: 12, right: 12, bottom: 28, left: 38 };
                   const vals = data.map(d => parseFloat(d[valueKey]) || 0).filter(v => v > 0);
-                  if (!vals.length) return <div style={{ textAlign: 'center', padding: '40px', color: '#555', fontSize: 13 }}>Sin datos suficientes.</div>;
+                  if (!vals.length) return <div style={{ textAlign: 'center', padding: 'clamp(18px, 3vw, 40px)', color: '#555', fontSize: 13 }}>Sin datos suficientes.</div>;
                   const min = Math.min(...vals), max = Math.max(...vals);
                   const range = max - min || 1;
                   const cx = (i) => pad.left + (i / (vals.length - 1)) * (W - pad.left - pad.right);
@@ -486,7 +486,7 @@ export default function ClientesEntrenadorTab() {
                   <div style={{ animation: 'fadeIn 0.4s ease' }}>
 
                     {/* KPI cards */}
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16, marginBottom: 20 }}>
+                    <div className="r-grid-4" style={{ gap: 16, marginBottom: 20 }}>
                       {[
                         { label: 'Peso Actual', value: latestMetrica?.peso_kg ? `${latestMetrica.peso_kg} kg` : '--', color: '#ff6b35', sub: metricas.length > 1 ? `${(latestMetrica.peso_kg - metricas[0].peso_kg).toFixed(1)} kg vs inicio` : 'Primera medición' },
                         { label: 'IMC Actual', value: latestMetrica?.imc ? latestMetrica.imc.toFixed(1) : '--', color: '#3b82f6', sub: latestMetrica?.imc < 25 ? 'Normal' : latestMetrica?.imc < 30 ? 'Sobrepeso' : 'Obesidad' },
@@ -502,7 +502,7 @@ export default function ClientesEntrenadorTab() {
                     </div>
 
                     {/* Charts grid */}
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, marginBottom: 16 }}>
+                    <div className="r-grid-2" style={{ gap: 16, marginBottom: 16 }}>
 
                       {/* Weight Chart */}
                       <div className="glass-panel p-24">
@@ -532,7 +532,7 @@ export default function ClientesEntrenadorTab() {
                           <Activity size={16} color="#3b82f6" /> Evolución IMC
                         </h4>
                         <LineChart data={metricas} valueKey="imc" label="IMC" color="#3b82f6" />
-                        <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginTop: 8, fontSize: 10, color: '#555' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 12px', marginTop: 8, fontSize: 10, color: '#555' }}>
                           {[['<18.5', 'Bajo peso', '#3b82f6'], ['18.5-25', 'Normal', '#4ade80'], ['25-30', 'Sobrepeso', '#eab308'], ['>30', 'Obesidad', '#ef4444']].map(([r, l, c]) => (
                             <span key={r} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
                               <span style={{ width: 6, height: 6, borderRadius: '50%', background: c }} /> {l} ({r})
@@ -584,7 +584,7 @@ export default function ClientesEntrenadorTab() {
                                   onMouseEnter={e => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'}
                                   onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                                 >
-                                  <td style={{ padding: '10px 12px', color: '#aaa' }}>{new Date(m.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' })}</td>
+                                  <td style={{ padding: '10px 12px', color: '#aaa', whiteSpace: 'nowrap' }}>{new Date(m.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: '2-digit' })}</td>
                                   <td style={{ padding: '10px 12px', color: '#ff6b35', fontWeight: 700 }}>{m.peso_kg || '--'}</td>
                                   <td style={{ padding: '10px 12px', color: '#3b82f6' }}>{m.imc ? parseFloat(m.imc).toFixed(1) : '--'}</td>
                                   <td style={{ padding: '10px 12px', color: '#eab308' }}>{m.grasa_corporal ? `${m.grasa_corporal}%` : '--'}</td>
@@ -611,7 +611,7 @@ export default function ClientesEntrenadorTab() {
                     <h3 className="section-title flex-align-center gap-12 mb-24"><Calendar size={20} color="#3b82f6" /> Historial de Entrenamientos</h3>
                     {selectedClient.sesiones && selectedClient.sesiones.length > 0 ? (
                       <>
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
+                        <div className="r-grid-3" style={{ gap: '16px', marginBottom: '24px' }}>
                           <div style={{ background: 'rgba(59, 130, 246, 0.1)', border: '1px solid rgba(59, 130, 246, 0.2)', padding: '16px', borderRadius: '12px', textAlign: 'center' }}>
                             <p style={{ color: '#3b82f6', fontSize: '24px', fontWeight: 'bold', margin: 0 }}>{selectedClient.sesiones.length}</p>
                             <p style={{ color: '#aaa', fontSize: '12px', margin: '4px 0 0 0' }}>Sesiones Totales</p>
@@ -631,7 +631,7 @@ export default function ClientesEntrenadorTab() {
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                           <h4 style={{ color: '#fff', margin: '0 0 8px 0' }}>Últimas Sesiones</h4>
                           {selectedClient.sesiones.slice(0, 5).map((sesion, idx) => (
-                            <div key={sesion.id || idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(255,255,255,0.02)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div key={sesion.id || idx} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', background: 'rgba(255,255,255,0.02)', padding: '16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                                 <div style={{ background: 'rgba(255,255,255,0.05)', padding: '10px', borderRadius: '8px' }}>
                                   <Dumbbell size={20} color="#fff" />
@@ -663,7 +663,7 @@ export default function ClientesEntrenadorTab() {
                 <h2 style={{ margin: 0, color: '#fff', fontSize: '20px' }}>Vista General de Clientes</h2>
                 <p style={{ margin: '4px 0 0 0', color: '#aaa', fontSize: '14px' }}>Selecciona un cliente para ver más detalles o revisar su tabla general de progreso.</p>
               </div>
-              <div style={{ padding: '20px', overflowY: 'auto' }}>
+              <div className="r-tabla" style={{ padding: 'clamp(4px, 1.5vw, 20px)' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                   <thead>
                     <tr>
@@ -678,7 +678,7 @@ export default function ClientesEntrenadorTab() {
                       <tr key={client.id} style={{ borderBottom: '1px solid rgba(255,255,255,0.02)', cursor: 'pointer', transition: 'background 0.2s' }} onClick={() => handleSelectClient(client)} onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.03)'} onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}>
                         <td style={{ padding: '16px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: 'linear-gradient(135deg, #ff6b35, #ff8c42)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold' }}>
+                            <div style={{ width: '36px', height: '36px', flexShrink: 0, borderRadius: '50%', background: 'linear-gradient(135deg, #ff6b35, #ff8c42)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 'bold' }}>
                               {client.name.charAt(0)}
                             </div>
                             <div>
@@ -687,22 +687,22 @@ export default function ClientesEntrenadorTab() {
                             </div>
                           </div>
                         </td>
-                        <td style={{ padding: '16px', color: '#ccc', fontSize: '14px' }}>
+                        <td data-label="Objetivo" style={{ padding: '16px', color: '#ccc', fontSize: '14px' }}>
                           {client.healthInfo?.objetivos_acordados || <span style={{ color: '#666', fontStyle: 'italic' }}>No definido</span>}
                         </td>
-                        <td style={{ padding: '16px' }}>
+                        <td data-label="Plan" style={{ padding: '16px' }}>
                           <span style={{ display: 'inline-block', background: 'rgba(74, 222, 128, 0.1)', color: '#4ade80', padding: '4px 10px', borderRadius: '12px', fontSize: '12px', fontWeight: '500' }}>
                             {client.plan}
                           </span>
                         </td>
-                        <td style={{ padding: '16px', color: '#aaa', fontSize: '14px' }}>
+                        <td data-label="Última visita" style={{ padding: '16px', color: '#aaa', fontSize: '14px' }}>
                           {getLastVisit(client)}
                         </td>
                       </tr>
                     ))}
                     {filteredClients.length === 0 && (
                       <tr>
-                        <td colSpan="4" style={{ textAlign: 'center', padding: '40px', color: '#666' }}>No se encontraron clientes que coincidan con la búsqueda.</td>
+                        <td colSpan="4" style={{ textAlign: 'center', padding: 'clamp(18px, 3vw, 40px)', color: '#666' }}>No se encontraron clientes que coincidan con la búsqueda.</td>
                       </tr>
                     )}
                   </tbody>

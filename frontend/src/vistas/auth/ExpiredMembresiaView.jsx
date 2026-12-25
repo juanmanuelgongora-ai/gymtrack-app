@@ -6,20 +6,20 @@ const ExpiredMembresiaView = ({ userData, transaction, onLogout, onGoToShop }) =
 
     return (
         <div style={{
-            height: '100vh',
-            width: '100vw',
+            minHeight: '100vh',
+            width: '100%',
             background: 'linear-gradient(135deg, #0f0f0f 0%, #1a1a1a 100%)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             color: 'white',
             fontFamily: "'Inter', sans-serif",
-            padding: '20px'
+            padding: 'clamp(12px, 3vw, 20px)'
         }}>
             <div className="glass-panel" style={{
                 maxWidth: '500px',
                 width: '100%',
-                padding: '48px',
+                padding: 'clamp(22px, 3.6vw, 48px)',
                 borderRadius: '32px',
                 textAlign: 'center',
                 animation: 'slideUp 0.6s ease',

@@ -6,7 +6,7 @@ import { ICONOS_AVISO } from '../logica/iconosAviso';
 /** Pila de avisos emergentes (esquina inferior izquierda, para no tapar el chat de soporte) */
 export default function AvisosToast({ avisos, onCerrar, onAbrir }) {
     return (
-        <div style={{ position: 'fixed', left: '24px', bottom: '24px', zIndex: 1500, display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: '360px' }}>
+        <div style={{ position: 'fixed', left: '24px', bottom: '24px', zIndex: 1500, display: 'flex', flexDirection: 'column', gap: '10px', maxWidth: 'min(360px, calc(100vw - 48px))' }}>
             <AnimatePresence>
                 {avisos.map(a => {
                     const { icon: Icon, color } = ICONOS_AVISO[a.tipo] || { icon: Bell, color: '#ff8c42' };

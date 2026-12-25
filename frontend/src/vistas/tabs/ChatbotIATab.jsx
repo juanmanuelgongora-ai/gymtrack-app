@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Bot, Send, Trash2, Sparkles, Dumbbell, Salad, Zap, ChevronRight, Activity } from 'lucide-react';
 import { useUser } from '../../logica/UserContext';
+import { confirmar } from '../../logica/dialogos';
 
 const API_URL = '/api';
 
@@ -52,7 +53,8 @@ function MessageBubble({ msg }) {
                 </div>
             )}
             <div style={{
-                maxWidth: '70%',
+                maxWidth: 'min(85%, 720px)',
+                minWidth: 0,
                 background: isUser
                     ? 'linear-gradient(135deg, #ff6b35, #ff8c42)'
                     : 'rgba(255,255,255,0.06)',
@@ -63,7 +65,7 @@ function MessageBubble({ msg }) {
             }}>
                 <p style={{
                     margin: 0, color: '#fff', fontSize: '14px', lineHeight: '1.6',
-                    whiteSpace: 'pre-wrap',
+                    whiteSpace: 'pre-wrap', overflowWrap: 'anywhere',
                 }}>
                     {displayContent}
                 </p>
@@ -176,7 +178,13 @@ export default function ChatbotIATab({ token }) {
     };
 
     const handleClear = async () => {
-        if (!window.confirm('¿Deseas borrar toda la conversación?')) return;
+        const acepta = await confirmar({
+            titulo: '¿Borrar la conversación?',
+            texto: 'Se eliminan todos los mensajes con FitBot. No se puede deshacer.',
+            aceptar: 'Borrar',
+            peligro: true,
+        });
+        if (!acepta) return;
         try {
             await fetch(`${API_URL}/ia/chat/clear`, {
                 method: 'DELETE',
@@ -198,7 +206,7 @@ export default function ChatbotIATab({ token }) {
     return (
         <div className="tab-container" style={{ display: 'flex', flexDirection: 'column', height: '100%', animation: 'fadeIn 0.4s ease' }}>
             {/* Header */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '24px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '24px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
                     <div style={{
                         width: 48, height: 48, borderRadius: '14px',
@@ -240,7 +248,7 @@ export default function ChatbotIATab({ token }) {
 
                     {/* Loading history */}
                     {isLoadingHistory && (
-                        <div style={{ textAlign: 'center', color: '#666', padding: '40px' }}>
+                        <div style={{ textAlign: 'center', color: '#666', padding: 'clamp(18px, 3vw, 40px)' }}>
                             <Activity size={28} style={{ animation: 'pulse 1.5s infinite', marginBottom: 8 }} color="#ff6b35" />
                             <p style={{ margin: 0 }}>Cargando conversación...</p>
                         </div>
@@ -368,7 +376,7 @@ export default function ChatbotIATab({ token }) {
             </div>
 
             {/* Info cards */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '16px' }}>
+            <div className="r-grid-3" style={{ gap: '16px' }}>
                 {[
                     { icon: Dumbbell, title: 'Entrenamiento', desc: 'Obtén rutinas personalizadas, consejos de ejercicios y técnicas para maximizar tus resultados.', color: '#ff6b35' },
                     { icon: Salad, title: 'Nutrición', desc: 'Recibe planes de alimentación balanceados y consejos nutricionales adaptados a tus objetivos.', color: '#22c55e' },

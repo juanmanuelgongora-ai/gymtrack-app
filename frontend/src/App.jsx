@@ -12,6 +12,7 @@ import ReceiptModal from './vistas/shop/ReceiptModal';
 import PanelClienteGYMTRACK from './vistas/PanelClienteGYMTRACK';
 import PanelEntrenadorGYMTRACK from './vistas/PanelEntrenadorGYMTRACK';
 import ExpiredMembresiaView from './vistas/auth/ExpiredMembresiaView';
+import { avisar, avisarError } from './logica/dialogos';
 import {
   irAPagarConMercadoPago, leerRegresoMercadoPago, confirmarPagoMercadoPago,
   leerRegistroPendiente, guardarRegistroPendiente, borrarRegistroPendiente,
@@ -176,7 +177,7 @@ function App() {
       setCurrentTransaction(resData.transaccion);
       setShowReceipt(true);
     } else {
-      alert(resData.message || '¡Membresía renovada exitosamente!');
+      avisar({ tipo: 'exito', titulo: '¡Membresía renovada!', texto: resData.message || 'Ya puedes seguir entrenando.' });
       setClientTab('inicio');
       handleSetView('panelCliente');
     }
@@ -197,7 +198,7 @@ function App() {
             borrarRegistroPendiente();
             setRegistroPendiente(null);
             setShowPayment(false);
-            alert(e.message);
+            avisarError('Vuelve a llenar tu registro', e.message);
             handleSetView('register');
             return;
           }
@@ -286,7 +287,7 @@ function App() {
         return;
       }
 
-      alert(data.message || 'No se pudo verificar el pago con Mercado Pago.');
+      avisarError('No se confirmó tu pago', data.message || 'Mercado Pago no nos confirmó el resultado. Inténtalo de nuevo.');
       if (data.registro_invalido) {
         borrarRegistroPendiente();
         setRegistroPendiente(null);
@@ -296,7 +297,7 @@ function App() {
       }
     } catch (e) {
       console.error('Error verificando el pago del registro:', e);
-      alert('No se pudo verificar el pago. Revisa tu conexión e inténtalo de nuevo.');
+      avisarError('No se pudo verificar el pago');
       handleSetView('shop');
     }
   };
@@ -328,7 +329,7 @@ function App() {
     }
 
     if (!tokenGuardado) {
-      alert('Tu sesión expiró. Inicia sesión para ver el estado de tu pago.');
+      avisar({ titulo: 'Tu sesión expiró', texto: 'Inicia sesión para ver el estado de tu pago.' });
       return;
     }
 
@@ -337,12 +338,12 @@ function App() {
         mostrarResultadoPago(resultado.data);
       } else {
         // Pago rechazado o no válido: volver a la tienda para intentarlo de nuevo
-        alert(resultado.data?.message || 'No se pudo verificar el pago con Mercado Pago.');
+        avisarError('No se confirmó tu pago', resultado.data?.message || 'Mercado Pago no nos confirmó el resultado. Inténtalo de nuevo.');
         handleSetView('shop');
       }
     }).catch((e) => {
       console.error('Error verificando pago Mercado Pago:', e);
-      alert('No se pudo verificar el pago. Revisa tu conexión e inténtalo de nuevo.');
+      avisarError('No se pudo verificar el pago');
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -474,12 +475,12 @@ function App() {
 
       if (!response.ok) {
         const errores = data.errors ? Object.values(data.errors).flat().join('\n') : null;
-        alert('Error de registro: ' + (errores || data.message || data.error || `El servidor respondió ${response.status}.`));
+        avisarError('No se pudo completar tu registro', errores || data.message || data.error || `El servidor respondió con el error ${response.status}.`);
         return false;
       }
 
       if (!data.registro_pendiente || !data.registro_token) {
-        alert('No se pudo continuar con el registro. Inténtalo de nuevo.');
+        avisarError('No se pudo completar tu registro', 'Inténtalo de nuevo en unos minutos.');
         return false;
       }
 
@@ -494,7 +495,7 @@ function App() {
       return true;
     } catch (error) {
       console.error('Error:', error);
-      alert('No se pudo conectar al servidor.');
+      avisarError('No se pudo completar tu registro');
       return false;
     }
   };
@@ -535,14 +536,15 @@ function App() {
       });
       const data = await response.json();
       if (response.ok) {
-        alert('Registro completado. Tu solicitud ha sido enviada al administrador y se encuentra pendiente de aprobación. Serás notificado cuando se tome una decisión.');
+        avisar({ tipo: 'exito', titulo: '¡Solicitud enviada!', texto: 'El administrador la va a revisar. Te avisaremos cuando tome una decisión.' });
         handleSetView('login');
       } else {
-        alert('Error de registro: ' + (data.message || JSON.stringify(data.errors)));
+        const errores = data.errors ? Object.values(data.errors).flat().join('\n') : null;
+        avisarError('No se pudo completar tu registro', errores || data.message || `El servidor respondió con el error ${response.status}.`);
       }
     } catch (error) {
       console.error('Error:', error);
-      alert('No se pudo conectar al servidor.');
+      avisarError('No se pudo completar tu registro');
     }
   };
 

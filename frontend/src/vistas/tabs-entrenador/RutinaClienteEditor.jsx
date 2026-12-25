@@ -99,7 +99,7 @@ export default function RutinaClienteEditor({ clienteId }) {
     };
 
     if (loading) {
-        return <div style={{ display: 'flex', justifyContent: 'center', padding: '40px', color: '#ff6b35' }}><Loader2 className="animate-spin" size={32} /></div>;
+        return <div style={{ display: 'flex', justifyContent: 'center', padding: 'clamp(18px, 3vw, 40px)', color: '#ff6b35' }}><Loader2 className="animate-spin" size={32} /></div>;
     }
 
     if (!rutina) {
@@ -127,7 +127,7 @@ export default function RutinaClienteEditor({ clienteId }) {
                     </p>
                     {rutina.descripcion && <p style={{ margin: '8px 0 0', color: '#aaa', fontSize: '13px', maxWidth: '640px' }}>{rutina.descripcion}</p>}
                 </div>
-                <div style={{ display: 'flex', gap: '10px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                     <button className="secondary-btn" onClick={() => { setDias(JSON.parse(JSON.stringify(rutina.dias))); setNota(revision?.nota || ''); }} disabled={!hayCambios || guardando} style={{ display: 'flex', alignItems: 'center', gap: '6px', opacity: hayCambios ? 1 : 0.5 }}>
                         <RotateCcw size={15} /> Descartar
                     </button>
@@ -156,13 +156,13 @@ export default function RutinaClienteEditor({ clienteId }) {
 
             {dias.map((dia, i) => (
                 <div key={i} className="glass-panel" style={{ borderRadius: '14px', overflow: 'hidden' }}>
-                    <div onClick={() => setDiaAbierto(diaAbierto === i ? -1 : i)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '14px 18px', cursor: 'pointer', background: diaAbierto === i ? 'rgba(255,107,53,0.08)' : 'transparent' }}>
+                    <div onClick={() => setDiaAbierto(diaAbierto === i ? -1 : i)} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px', padding: '14px 18px', cursor: 'pointer', background: diaAbierto === i ? 'rgba(255,107,53,0.08)' : 'transparent' }}>
                         <span style={{ fontWeight: 700, color: '#fff' }}>{dia.dia || `Día ${i + 1}`} · <span style={{ color: '#ff8c42' }}>{dia.grupo_muscular}</span></span>
                         <span style={{ color: '#888', fontSize: '13px' }}>{(dia.ejercicios || []).length} ejercicios {diaAbierto === i ? '▲' : '▼'}</span>
                     </div>
                     {diaAbierto === i && (
                         <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr 1fr', gap: '10px' }}>
+                            <div className="r-fila" style={{ '--cols': '2fr 1fr 1fr', gap: '10px' }}>
                                 <label style={{ fontSize: '12px', color: '#aaa' }}>Grupo muscular
                                     <input style={inputStyle} value={dia.grupo_muscular || ''} onChange={e => cambiarDia(i, 'grupo_muscular', e.target.value)} />
                                 </label>
@@ -176,11 +176,11 @@ export default function RutinaClienteEditor({ clienteId }) {
                                 </label>
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: '3fr 70px 90px 80px 36px', gap: '8px', fontSize: '11px', color: '#666', textTransform: 'uppercase', fontWeight: 700 }}>
+                            <div className="r-fila r-ejercicio r-cabecera" style={{ '--cols': '3fr 70px 90px 80px 36px', gap: '8px', fontSize: '11px', color: '#666', textTransform: 'uppercase', fontWeight: 700 }}>
                                 <span>Ejercicio</span><span>Series</span><span>Reps</span><span>Descanso</span><span></span>
                             </div>
                             {(dia.ejercicios || []).map((ej, j) => (
-                                <div key={j} style={{ display: 'grid', gridTemplateColumns: '3fr 70px 90px 80px 36px', gap: '8px', alignItems: 'center' }}>
+                                <div key={j} className="r-fila r-ejercicio" style={{ '--cols': '3fr 70px 90px 80px 36px', gap: '8px', alignItems: 'center' }}>
                                     <input style={inputStyle} list={`catalogo-ejercicios-${clienteId}`} value={ej.nombre || ''} onChange={e => cambiarEjercicio(i, j, 'nombre', e.target.value)} placeholder="Nombre del ejercicio" />
                                     <input style={inputStyle} type="number" min={1} max={10} value={ej.series ?? ''} onChange={e => cambiarEjercicio(i, j, 'series', e.target.value)} />
                                     <input style={inputStyle} value={ej.repeticiones ?? ''} onChange={e => cambiarEjercicio(i, j, 'repeticiones', e.target.value)} placeholder="8-10" />

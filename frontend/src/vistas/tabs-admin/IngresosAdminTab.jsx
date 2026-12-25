@@ -17,6 +17,7 @@ import {
     FileSpreadsheet,
     FileBox
 } from 'lucide-react';
+import { avisar, avisarError, confirmar } from '../../logica/dialogos';
 
 const IngresosAdminTab = () => {
     const [transactions, setTransactions] = React.useState([]);
@@ -55,11 +56,19 @@ const IngresosAdminTab = () => {
         }
     };
 
-    const aprobarTransaccion = async (id) => {
-        if (!window.confirm("¿Estás seguro de que deseas aprobar esta transacción pendiente?")) return;
+    // "Plan Anual de Juan, por $650.000": para confirmar viendo de qué pago se trata
+    const describirPago = (tx) => `${tx.concepto || 'Pago'} de ${tx.name || 'un cliente'}, por $${Number(tx.monto || 0).toLocaleString('es-CO')}.`;
+
+    const aprobarTransaccion = async (tx) => {
+        const acepta = await confirmar({
+            titulo: '¿Aprobar este pago?',
+            texto: `${describirPago(tx)} Se activará la membresía del cliente.`,
+            aceptar: 'Aprobar pago',
+        });
+        if (!acepta) return;
 
         try {
-            const res = await fetch(`/api/transacciones/${id}/aprobar`, {
+            const res = await fetch(`/api/transacciones/${tx.id}/aprobar`, {
                 method: 'PUT',
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('gymtrack_token')}`,
@@ -67,23 +76,29 @@ const IngresosAdminTab = () => {
                 }
             });
             if (res.ok) {
-                alert("Transacción aprobada exitosamente. La membresía ha sido vinculada/renovada.");
+                avisar({ tipo: 'exito', titulo: '¡Pago aprobado!', texto: 'La membresía del cliente ya está activa.' });
                 fetchTransactions(true);
             } else {
                 const data = await res.json();
-                alert(`Error al aprobar: ${data.message || 'Error desconocido'}`);
+                avisarError('No se pudo aprobar el pago', data.message || 'Inténtalo de nuevo.');
             }
         } catch (error) {
             console.error('Error al aprobar transacción:', error);
-            alert("Error de conexión al aprobar la transacción.");
+            avisarError('No se pudo aprobar el pago');
         }
     };
 
-    const rechazarTransaccion = async (id) => {
-        if (!window.confirm("¿Rechazar esta transacción pendiente? La membresía del cliente no se renovará.")) return;
+    const rechazarTransaccion = async (tx) => {
+        const acepta = await confirmar({
+            titulo: '¿Rechazar este pago?',
+            texto: `${describirPago(tx)} La membresía del cliente no se renovará.`,
+            aceptar: 'Rechazar pago',
+            peligro: true,
+        });
+        if (!acepta) return;
 
         try {
-            const res = await fetch(`/api/transacciones/${id}/rechazar`, {
+            const res = await fetch(`/api/transacciones/${tx.id}/rechazar`, {
                 method: 'PUT',
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('gymtrack_token')}`,
@@ -94,11 +109,11 @@ const IngresosAdminTab = () => {
             if (res.ok) {
                 fetchTransactions(true);
             } else {
-                alert(`Error al rechazar: ${data.message || 'Error desconocido'}`);
+                avisarError('No se pudo rechazar el pago', data.message || 'Inténtalo de nuevo.');
             }
         } catch (error) {
             console.error('Error al rechazar transacción:', error);
-            alert("Error de conexión al rechazar la transacción.");
+            avisarError('No se pudo rechazar el pago');
         }
     };
 
@@ -261,7 +276,7 @@ const IngresosAdminTab = () => {
             URL.revokeObjectURL(downloadUrl);
         } catch (error) {
             console.error('Error exportando reporte:', error);
-            alert(`Error exportando: ${error.message}. Verifica que el microservicio de reportes esté corriendo.`);
+            avisarError('No se pudo exportar el reporte', 'El servicio de reportes no respondió. Verifica que esté encendido e inténtalo de nuevo.');
         }
     };
 
@@ -276,7 +291,7 @@ const IngresosAdminTab = () => {
     const exportToCSV = () => {
         try {
             if (visibles.length === 0) {
-                alert('No hay datos para exportar.');
+                avisar({ titulo: 'No hay datos para exportar', texto: 'Cambia el filtro de estado para incluir otros pagos.' });
                 return;
             }
 
@@ -302,14 +317,14 @@ const IngresosAdminTab = () => {
             link.click();
         } catch (error) {
             console.error('Error generando CSV:', error);
-            alert('Error al generar el archivo CSV.');
+            avisarError('No se pudo crear el archivo CSV', 'Inténtalo de nuevo.');
         }
     };
 
     return (
         <div className="tab-container" style={{ animation: 'fadeIn 0.5s ease', width: '100%' }}>
             {/* Header Actions */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '40px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: 'clamp(20px, 3vw, 40px)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
                     <div style={{
                         background: 'rgba(255, 140, 66, 0.1)',
@@ -322,7 +337,7 @@ const IngresosAdminTab = () => {
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <div>
-                            <h1 style={{ margin: 0, fontSize: '32px', fontWeight: '800' }}>Ingresos Financieros</h1>
+                            <h1 style={{ margin: 0, fontSize: 'clamp(20px, 2.4vw, 32px)', fontWeight: '800' }}>Ingresos Financieros</h1>
                             <p style={{ margin: '4px 0 0 0', color: '#888', fontSize: '15px' }}>Resumen de transacciones y estados de cuenta</p>
                         </div>
                         {refreshing && (
@@ -341,7 +356,7 @@ const IngresosAdminTab = () => {
                         </style>
                     </div>
                 </div>
-                <div style={{ display: 'flex', gap: '16px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
                     {/* Export Dropdown */}
                     <div style={{ position: 'relative' }}>
                         <button
@@ -364,11 +379,11 @@ const IngresosAdminTab = () => {
                         </button>
 
                         {isExportOpen && (
-                            <div className="glass-panel" style={{
+                            <div className="glass-panel menu-exportar" style={{
                                 position: 'absolute',
                                 top: 'calc(100% + 8px)',
                                 right: 0,
-                                minWidth: '180px',
+                                minWidth: '200px',
                                 background: 'rgba(20, 20, 20, 0.95)',
                                 backdropFilter: 'blur(20px)',
                                 borderRadius: '16px',
@@ -413,7 +428,7 @@ const IngresosAdminTab = () => {
                         )}
                     </div>
 
-                    <div style={{ position: 'relative', minWidth: '220px' }}>
+                    <div style={{ position: 'relative', minWidth: '190px' }}>
                         <div
                             onClick={() => setIsDropdownOpen(!isDropdownOpen)}
                             className="glass-panel"
@@ -484,16 +499,16 @@ const IngresosAdminTab = () => {
             </div>
 
             {/* Financial Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '32px', marginBottom: '48px' }}>
+            <div className="r-grid-4" style={{ gap: 'clamp(16px, 2.5vw, 32px)', marginBottom: 'clamp(24px, 3.5vw, 48px)' }}>
                 {financialCards.map((card, idx) => (
-                    <div key={idx} className="glass-panel" style={{ padding: '32px', borderRadius: '24px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '20px' }}>
+                    <div key={idx} className="glass-panel" style={{ padding: 'clamp(16px, 2.5vw, 32px)', borderRadius: '24px' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 20px', marginBottom: '20px' }}>
                             <div style={{ color: card.color, background: `${card.color}15`, padding: '14px', borderRadius: '16px' }}>
                                 <DollarSign size={24} />
                             </div>
                             <span style={{ color: '#888', fontSize: '15px', fontWeight: '500' }}>{card.label}</span>
                         </div>
-                        <h2 style={{ fontSize: '36px', margin: '0 0 12px 0', fontWeight: '800' }}>{card.value}</h2>
+                        <h2 style={{ fontSize: 'clamp(20px, 2.6vw, 36px)', margin: '0 0 12px 0', fontWeight: '800' }}>{card.value}</h2>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: card.color, fontSize: '14px', fontWeight: '700' }}>
                             {card.icon} {card.trend}
                         </div>
@@ -501,11 +516,11 @@ const IngresosAdminTab = () => {
                 ))}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '32px', marginBottom: '48px' }}>
+            <div className="r-split" style={{ '--cols': '1.2fr 1fr', gap: 'clamp(16px, 2.5vw, 32px)', marginBottom: 'clamp(24px, 3.5vw, 48px)' }}>
                 {/* Distribution Chart */}
-                <div className="glass-panel" style={{ padding: '40px', borderRadius: '24px' }}>
+                <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', borderRadius: '24px' }}>
                     <h3 style={{ margin: '0 0 32px 0', fontSize: '22px', fontWeight: '700' }}>Distribución de Ingresos</h3>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '60px' }}>
+                    <div className="r-apilar" style={{ display: 'flex', alignItems: 'center', gap: 'clamp(24px, 4vw, 60px)' }}>
                         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '24px' }}>
                             {distribution.map((cat, i) => (
                                 <div key={i} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -522,7 +537,7 @@ const IngresosAdminTab = () => {
                                 </div>
                             ))}
                         </div>
-                        <div style={{ position: 'relative', width: '240px', height: '240px' }}>
+                        <div style={{ position: 'relative', width: 'clamp(180px, 17vw, 240px)', aspectRatio: '1', flexShrink: 0, margin: '0 auto' }}>
                             <svg viewBox="0 0 100 100" style={{ transform: 'rotate(-90deg)', width: '100%', height: '100%', filter: 'drop-shadow(0 0 10px rgba(0,0,0,0.5))' }}>
                                 <circle cx="50" cy="50" r="40" fill="transparent" stroke="rgba(255,255,255,0.05)" strokeWidth="15" />
                                 {/* Un segmento por categoría (antes solo se pintaba "Premium", que casi siempre era 0%) */}
@@ -552,9 +567,9 @@ const IngresosAdminTab = () => {
                     </div>
                 </div>
 
-                <div className="glass-panel" style={{ padding: '40px', borderRadius: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,140,66,0.1)', border: '1px solid rgba(255,140,66,0.2)', overflow: 'hidden', position: 'relative' }}>
+                <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', borderRadius: '24px', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,140,66,0.1)', border: '1px solid rgba(255,140,66,0.2)', overflow: 'hidden', position: 'relative' }}>
                     <div style={{ position: 'relative', textAlign: 'center', zIndex: 1 }}>
-                        <h2 style={{ fontSize: '64px', margin: 0, fontWeight: '900', color: '#ff8c42' }}>{projectedGrowth >= 0 ? '+' : ''}{projectedGrowth}%</h2>
+                        <h2 style={{ fontSize: 'clamp(40px, 6vw, 64px)', margin: 0, fontWeight: '900', color: '#ff8c42' }}>{projectedGrowth >= 0 ? '+' : ''}{projectedGrowth}%</h2>
                         <p style={{ fontSize: '18px', fontWeight: '700', color: '#fff', marginTop: '8px' }}>Variación mensual</p>
                         <p style={{ fontSize: '14px', color: '#aaa', marginTop: '16px', lineHeight: '1.6', maxWidth: '300px' }}>Ingresos completados de este mes comparados con el mes anterior.</p>
                     </div>
@@ -563,10 +578,11 @@ const IngresosAdminTab = () => {
 
             {/* Transactions Table */}
             <div className="glass-panel" style={{ borderRadius: '24px', overflow: 'hidden', boxShadow: '0 8px 32px rgba(0,0,0,0.2)' }}>
-                <div style={{ padding: '32px', borderBottom: '1px solid rgba(255,255,255,0.05)', background: 'rgba(255,255,255,0.01)' }}>
+                <div style={{ padding: 'clamp(16px, 2.5vw, 32px)', borderBottom: '1px solid rgba(255,255,255,0.05)', background: 'rgba(255,255,255,0.01)' }}>
                     <h3 style={{ margin: 0, fontSize: '22px', fontWeight: '700' }}>Transacciones Recientes</h3>
                     <p style={{ margin: '6px 0 0 0', fontSize: '14px', color: '#666' }}>{visibles.length} operaciones{filter !== 'Todos' ? ` (${filter.toLowerCase()})` : ''}</p>
                 </div>
+                <div className="r-tabla">
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
                     <thead>
                         <tr style={{ background: 'rgba(255,255,255,0.01)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
@@ -582,11 +598,11 @@ const IngresosAdminTab = () => {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan="7" style={{ padding: '48px', textAlign: 'center', color: '#666' }}>Cargando transacciones...</td>
+                                <td colSpan="7" style={{ padding: 'clamp(22px, 3.6vw, 48px)', textAlign: 'center', color: '#666' }}>Cargando transacciones...</td>
                             </tr>
                         ) : visibles.length === 0 ? (
                             <tr>
-                                <td colSpan="7" style={{ padding: '48px', textAlign: 'center', color: '#666' }}>No se encontraron transacciones.</td>
+                                <td colSpan="7" style={{ padding: 'clamp(22px, 3.6vw, 48px)', textAlign: 'center', color: '#666' }}>No se encontraron transacciones.</td>
                             </tr>
                         ) : (
                             visibles.map((tx) => (
@@ -613,17 +629,17 @@ const IngresosAdminTab = () => {
                                             </div>
                                         </div>
                                     </td>
-                                    <td style={{ padding: '24px', color: '#aaa', fontSize: '14px' }}>{tx.concepto}</td>
-                                    <td style={{ padding: '24px', fontWeight: '700', color: '#2ecc71', fontSize: '15px' }}>
+                                    <td data-label="Concepto" style={{ padding: '24px', color: '#aaa', fontSize: '14px' }}>{tx.concepto}</td>
+                                    <td data-label="Monto" style={{ padding: '24px', fontWeight: '700', color: '#2ecc71', fontSize: '15px' }}>
                                         ${Number(tx.monto || 0).toLocaleString('es-CO')}
                                     </td>
-                                    <td style={{ padding: '24px', color: '#aaa', fontSize: '14px' }}>
+                                    <td data-label="Método" style={{ padding: '24px', color: '#aaa', fontSize: '14px' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                             <CreditCard size={16} /> {tx.metodo}
                                         </div>
                                     </td>
-                                    <td style={{ padding: '24px', color: '#666', fontSize: '13px' }}>{tx.fecha}</td>
-                                    <td style={{ padding: '24px' }}>
+                                    <td data-label="Fecha" style={{ padding: '24px', color: '#666', fontSize: '13px' }}>{tx.fecha}</td>
+                                    <td data-label="Estado" style={{ padding: '24px' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                                             <span style={{
                                                 padding: '6px 12px',
@@ -637,10 +653,10 @@ const IngresosAdminTab = () => {
                                             </span>
                                         </div>
                                     </td>
-                                    <td style={{ padding: '24px', textAlign: 'center' }}>
+                                    <td data-label="Acciones" style={{ padding: '24px', textAlign: 'center' }}>
                                         {tx.estado.toLowerCase() === 'pendiente' && (
                                             <button
-                                                onClick={() => aprobarTransaccion(tx.id)}
+                                                onClick={() => aprobarTransaccion(tx)}
                                                 style={{
                                                     background: 'rgba(46, 204, 113, 0.1)',
                                                     border: '1px solid #2ecc71',
@@ -663,7 +679,7 @@ const IngresosAdminTab = () => {
                                         )}
                                         {tx.estado.toLowerCase() === 'pendiente' && (
                                             <button
-                                                onClick={() => rechazarTransaccion(tx.id)}
+                                                onClick={() => rechazarTransaccion(tx)}
                                                 style={{ marginLeft: '8px', background: 'rgba(255,77,77,0.1)', color: '#ff4d4d', border: '1px solid rgba(255,77,77,0.3)', padding: '8px 14px', borderRadius: '10px', cursor: 'pointer', fontSize: '12px', fontWeight: '700' }}
                                             >
                                                 Rechazar
@@ -678,6 +694,7 @@ const IngresosAdminTab = () => {
                         )}
                     </tbody>
                 </table>
+                </div>
             </div>
         </div>
     );

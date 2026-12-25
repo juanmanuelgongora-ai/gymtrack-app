@@ -249,7 +249,7 @@ const ClasesAdminTab = () => {
     return (
         <div className="tab-container" style={{ animation: 'fadeIn 0.5s ease', width: '100%', position: 'relative' }}>
             {notice && (
-                <div style={{ position: 'fixed', top: '24px', right: '24px', zIndex: 1200, padding: '14px 20px', borderRadius: '12px', background: notice.type === 'error' ? 'rgba(255,77,77,0.15)' : 'rgba(46,204,113,0.15)', border: `1px solid ${notice.type === 'error' ? '#ff4d4d' : '#2ecc71'}`, color: notice.type === 'error' ? '#ff4d4d' : '#2ecc71', fontWeight: '600', fontSize: '14px', backdropFilter: 'blur(10px)' }}>
+                <div style={{ position: 'fixed', top: '24px', right: '24px', maxWidth: 'calc(100vw - 48px)', zIndex: 1200, padding: '14px 20px', borderRadius: '12px', background: notice.type === 'error' ? 'rgba(255,77,77,0.15)' : 'rgba(46,204,113,0.15)', border: `1px solid ${notice.type === 'error' ? '#ff4d4d' : '#2ecc71'}`, color: notice.type === 'error' ? '#ff4d4d' : '#2ecc71', fontWeight: '600', fontSize: '14px', backdropFilter: 'blur(10px)' }}>
                     {notice.text}
                 </div>
             )}
@@ -257,11 +257,11 @@ const ClasesAdminTab = () => {
             {/* Modal Crear / Editar Clase */}
             {showModal && (
                 <div style={{
-                    position: 'fixed', top: 0, left: 0, width: '100%', height: '100%',
+                    position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', padding: '16px',
                     background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center',
                     zIndex: 1000, backdropFilter: 'blur(8px)'
                 }}>
-                    <div className="glass-panel" style={{ width: '520px', maxHeight: '92vh', overflowY: 'auto', padding: '40px', borderRadius: '24px', border: '1px solid rgba(255,140,66,0.3)' }}>
+                    <div className="glass-panel r-modal" style={{ width: '100%', maxWidth: '520px', maxHeight: '92vh', overflowY: 'auto', padding: 'clamp(18px, 3vw, 40px)', borderRadius: '24px', border: '1px solid rgba(255,140,66,0.3)' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px' }}>
                             <h2 className="glow-text">{editingId ? 'Editar Clase' : 'Nueva Clase'}</h2>
                             <X size={24} cursor="pointer" onClick={() => setShowModal(false)} />
@@ -288,7 +288,7 @@ const ClasesAdminTab = () => {
                                 <input type="date" className="glass-input" min={hoyISO()} value={form.fecha} onChange={e => setForm({ ...form, fecha: e.target.value })} required style={inputStyle} />
                                 <p style={{ color: '#888', fontSize: '12px', margin: '6px 0 0' }}>La clase se elimina automáticamente cuando termina su horario.</p>
                             </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                            <div className="r-grid-2" style={{ gap: '16px' }}>
                                 <div>
                                     <label style={labelStyle}>Horario Inicio</label>
                                     <input type="time" className="glass-input" value={form.horario_inicio} onChange={e => setForm({ ...form, horario_inicio: e.target.value })} required style={inputStyle} />
@@ -298,7 +298,7 @@ const ClasesAdminTab = () => {
                                     <input type="time" className="glass-input" value={form.horario_fin} onChange={e => setForm({ ...form, horario_fin: e.target.value })} required style={inputStyle} />
                                 </div>
                             </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                            <div className="r-grid-2" style={{ gap: '16px' }}>
                                 <div>
                                     <label style={labelStyle}>Sala</label>
                                     <select className="glass-input" value={form.sala} onChange={e => setForm({ ...form, sala: e.target.value })} style={inputStyle}>
@@ -330,8 +330,8 @@ const ClasesAdminTab = () => {
 
             {/* Confirmar eliminación */}
             {confirmDelete && (
-                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
-                    <div className="glass-panel" style={{ width: '380px', padding: '32px', borderRadius: '24px', textAlign: 'center' }}>
+                <div style={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100%', padding: '16px', background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
+                    <div className="glass-panel r-modal" style={{ width: '100%', maxWidth: '380px', padding: 'clamp(16px, 2.5vw, 32px)', borderRadius: '24px', textAlign: 'center' }}>
                         <div style={{ background: 'rgba(255,77,77,0.1)', color: '#ff4d4d', width: '64px', height: '64px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 24px' }}>
                             <AlertTriangle size={32} />
                         </div>
@@ -348,8 +348,8 @@ const ClasesAdminTab = () => {
             )}
 
             {/* Header Actions */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '48px' }}>
-                <h1 className="glow-text" style={{ fontSize: '3.5rem', margin: 0 }}>Clases</h1>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px', marginBottom: 'clamp(24px, 3.5vw, 48px)' }}>
+                <h1 className="glow-text" style={{ fontSize: 'clamp(1.9rem, 6vw, 3.5rem)', margin: 0 }}>Clases</h1>
                 <div style={{ display: 'flex', gap: '16px' }}>
                     <button className="glass-panel" style={{ padding: '12px 24px', borderRadius: '16px', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', border: '1px solid rgba(255,140,66,0.3)', color: '#ff8c42', background: 'rgba(255,140,66,0.05)', fontWeight: '600' }} onClick={() => fetchData(true)} disabled={refreshing}>
                         <RefreshCw size={20} className={refreshing ? 'animate-spin' : ''} /> Actualizar
@@ -365,16 +365,16 @@ const ClasesAdminTab = () => {
             </div>
 
             {/* Stats Bar */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '32px', marginBottom: '48px' }}>
+            <div className="r-grid-4" style={{ gap: 'clamp(16px, 2.5vw, 32px)', marginBottom: 'clamp(24px, 3.5vw, 48px)' }}>
                 {stats.map((stat, idx) => (
-                    <div key={idx} className="glass-panel" style={{ padding: '32px', borderRadius: '24px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
-                            <div style={{ color: '#ff8c42', background: 'rgba(255,140,66,0.1)', padding: '16px', borderRadius: '16px' }}>
+                    <div key={idx} className="glass-panel" style={{ padding: 'clamp(16px, 2.5vw, 32px)', borderRadius: '24px' }}>
+                        <div className="r-indicador" style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
+                            <div style={{ color: '#ff8c42', background: 'rgba(255,140,66,0.1)', padding: 'clamp(10px, 1.2vw, 16px)', borderRadius: '16px' }}>
                                 {stat.icon}
                             </div>
                             <div>
                                 <p style={{ color: '#888', fontSize: '14px', margin: '0', fontWeight: '500' }}>{stat.label}</p>
-                                <h2 style={{ fontSize: '32px', margin: '6px 0 0 0', fontWeight: '800' }}>{stat.value}</h2>
+                                <h2 style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', margin: '6px 0 0 0', fontWeight: '800' }}>{stat.value}</h2>
                                 <p style={{ color: '#666', fontSize: '12px', margin: '4px 0 0' }}>{stat.detail}</p>
                             </div>
                         </div>
@@ -382,9 +382,9 @@ const ClasesAdminTab = () => {
                 ))}
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1.6fr 1fr', gap: '32px' }}>
+            <div className="r-split" style={{ '--cols': '1.6fr 1fr', gap: 'clamp(16px, 2.5vw, 32px)' }}>
                 {/* Class List */}
-                <div className="glass-panel" style={{ padding: '40px', borderRadius: '24px' }}>
+                <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', borderRadius: '24px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', gap: '16px', flexWrap: 'wrap' }}>
                         <h3 style={{ margin: 0, fontSize: '24px', fontWeight: '700' }}>Horario de Clases</h3>
                         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -405,12 +405,12 @@ const ClasesAdminTab = () => {
                             const lleno = inscritos >= Number(clase.capacidad_max);
                             return (
                                 <div key={clase.id} className="glass-panel" style={{
-                                    padding: '24px', borderRadius: '20px', background: 'rgba(255,255,255,0.01)',
-                                    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px',
+                                    padding: 'clamp(16px, 2vw, 24px)', borderRadius: '20px', background: 'rgba(255,255,255,0.01)',
+                                    display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '16px',
                                     borderLeft: `5px solid ${clase.color || '#ff8c42'}`
                                 }}>
-                                    <div style={{ display: 'flex', gap: '24px', alignItems: 'center', minWidth: 0 }}>
-                                        <div style={{ width: '60px', height: '60px', flexShrink: 0, borderRadius: '16px', background: `${clase.color || '#ff8c42'}15`, color: clase.color || '#ff8c42', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                    <div style={{ display: 'flex', gap: 'clamp(12px, 1.8vw, 24px)', alignItems: 'center', minWidth: 0, flex: '1 1 240px' }}>
+                                        <div style={{ width: 'clamp(44px, 4.5vw, 60px)', aspectRatio: '1', flexShrink: 0, borderRadius: '16px', background: `${clase.color || '#ff8c42'}15`, color: clase.color || '#ff8c42', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                             <Clock size={28} />
                                         </div>
                                         <div style={{ minWidth: 0 }}>
@@ -423,7 +423,7 @@ const ClasesAdminTab = () => {
                                             </div>
                                         </div>
                                     </div>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexShrink: 0 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px', flexShrink: 0, marginLeft: 'auto' }}>
                                         <div style={{ textAlign: 'right' }}>
                                             <p style={{ margin: '0 0 8px 0', fontSize: '18px', fontWeight: '800', color: lleno ? '#e74c3c' : '#fff' }}>{inscritos}/{clase.capacidad_max}</p>
                                             <select value={clase.estado} onChange={e => cambiarEstado(clase, e.target.value)} title="Cambiar estado"
@@ -444,7 +444,7 @@ const ClasesAdminTab = () => {
                                 </div>
                             );
                         }) : (
-                            <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+                            <div style={{ textAlign: 'center', padding: 'clamp(18px, 3vw, 40px)', color: '#666' }}>
                                 {clases.length === 0 ? 'Aún no hay clases. Crea la primera con "Nueva Clase".' : 'No hay clases con ese estado.'}
                             </div>
                         )}
@@ -453,7 +453,7 @@ const ClasesAdminTab = () => {
 
                 {/* Side Panels */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
-                    <div className="glass-panel" style={{ padding: '40px', borderRadius: '24px' }}>
+                    <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', borderRadius: '24px' }}>
                         <h3 style={{ margin: '0 0 24px 0', fontSize: '20px', fontWeight: '700' }}>Disponibilidad de Salas</h3>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
                             {salas.map((sala) => (
@@ -475,7 +475,7 @@ const ClasesAdminTab = () => {
                         </div>
                     </div>
 
-                    <div className="glass-panel" style={{ padding: '40px', borderRadius: '24px', background: 'rgba(255,140,66,0.1)', border: '1px solid rgba(255,140,66,0.2)' }}>
+                    <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', borderRadius: '24px', background: 'rgba(255,140,66,0.1)', border: '1px solid rgba(255,140,66,0.2)' }}>
                         <h3 style={{ margin: '0 0 12px 0', fontSize: '20px', color: '#ff8c42' }}>Capacidad General</h3>
                         <p style={{ margin: 0, fontSize: '48px', fontWeight: '900', color: '#fff' }}>{ocupacion}%</p>
                         <p style={{ margin: '12px 0 0 0', fontSize: '14px', color: '#aaa', lineHeight: '1.5' }}>Porcentaje de cupos reservados por los clientes sobre la capacidad total de todas las clases.</p>

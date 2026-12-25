@@ -1,0 +1,537 @@
+/* =========================================================
+   Diseño responsive de toda la app (cliente, entrenador, admin, registro y pagos).
+   Se importa de último en main.jsx para que gane sobre los demás estilos.
+
+   Cortes:  <= 1200px portátil pequeño · <= 1024px tablet · <= 640px celular
+   ========================================================= */
+
+/* ---------- Rejillas reutilizables ----------
+   Reemplazan a los gridTemplateColumns fijos que estaban en línea en los componentes:
+   un estilo en línea no puede tener @media, una clase sí. El gap se deja en el componente. */
+.r-grid-2,
+.r-grid-3,
+.r-grid-4,
+.r-split {
+  display: grid;
+}
+
+.r-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.r-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.r-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* Dos paneles grandes lado a lado; proporción con style={{ '--cols': '1.2fr 1fr' }} */
+.r-split { grid-template-columns: var(--cols, 1fr 1fr); }
+
+.r-grid-2 > *,
+.r-grid-3 > *,
+.r-grid-4 > *,
+.r-split > * {
+  min-width: 0;
+}
+
+/* Filas de formulario con varias columnas; columnas con style={{ '--cols': '...' }} */
+.r-fila {
+  display: grid;
+  grid-template-columns: var(--cols);
+}
+
+.r-fila > * {
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .r-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r-split { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .r-grid-2,
+  .r-grid-3 { grid-template-columns: minmax(0, 1fr); }
+
+  /* Tres opciones o cifras cortas: se quedan en 2 columnas en vez de apilarse */
+  .r-grid-3.r-compacta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Las tarjetas de indicadores van de a dos, con menos relleno para que quepa la cifra */
+  .r-grid-4 > .glass-panel { padding: 16px !important; overflow-wrap: anywhere; }
+}
+
+/* Contenedores flex (ícono + texto, gráfica + leyenda) que pasan a columna en celular */
+@media (max-width: 640px) {
+  .r-apilar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .r-apilar.r-centrar { align-items: center !important; }
+}
+
+/* ---------- Modales ---------- */
+/* Nunca más altos que la pantalla (celular horizontal, teclado abierto): se desplazan por dentro */
+@media (max-width: 640px), (max-height: 760px) {
+  .r-modal {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+}
+
+.overlay {
+  padding: 16px;
+}
+
+/* ---------- Tablas ----------
+   Tablet: se desplazan de lado dentro de su caja.
+   Celular: cada fila es una tarjeta; el nombre de la columna sale de data-label en el <td>. */
+.r-tabla {
+  overflow-x: auto;
+}
+
+@media (min-width: 769px) and (max-width: 1280px) {
+  .r-tabla th,
+  .r-tabla td {
+    padding: 14px 12px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .r-tabla table,
+  .r-tabla tbody,
+  .r-tabla tr,
+  .r-tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .r-tabla thead { display: none; }
+
+  .r-tabla tr { padding: 14px 16px; }
+
+  .r-tabla td {
+    padding: 7px 0 !important;
+    text-align: left !important;
+  }
+
+  .r-tabla td[data-label] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    text-align: right !important;
+  }
+
+  .r-tabla td[data-label]::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: #777;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  .r-tabla td > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ---------- Pestañas que se desplazan de lado ---------- */
+.r-pestanas {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.r-pestanas::-webkit-scrollbar { display: none; }
+
+.r-pestanas > * {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* ---------- Registro, inicio de sesión y pagos ---------- */
+@media (max-width: 900px) {
+  .plans-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Las pantallas altas empiezan arriba; las cortas siguen centradas */
+  body { padding: 16px 12px; }
+
+  .auth-card {
+    padding: 28px 20px;
+    border-radius: 20px;
+  }
+
+  .main-title {
+    font-size: 1.9rem;
+    margin-bottom: 24px;
+  }
+
+  .logo-container { margin-bottom: 20px; }
+
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  /* Pasos del registro: el número arriba y el texto debajo */
+  .stepper-container {
+    align-items: flex-start;
+    gap: 6px;
+    margin-bottom: 28px;
+  }
+
+  .step-item {
+    flex-direction: column;
+    gap: 6px;
+    width: 84px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .step-circle {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  .step-line {
+    min-width: 8px;
+    margin-top: 17px;
+  }
+
+  .option-chip {
+    padding: 9px 16px;
+    font-size: 0.9rem;
+  }
+
+  .disclaimer-container {
+    padding: 16px;
+    margin-bottom: 28px;
+  }
+
+  .button-row { gap: 12px; }
+
+  .btn-primary,
+  .btn-secondary {
+    padding: 14px 16px;
+    font-size: 1rem;
+  }
+
+  .button-row > .btn-primary,
+  .button-row > .btn-secondary { flex: 1; }
+
+  .payment-modal { padding: 24px 18px; }
+
+  .notification-toast {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    padding: 18px;
+  }
+}
+
+/* ---------- Barra superior de los paneles ----------
+   En pantallas medianas y pequeñas: logo y usuario arriba, menú completo debajo. */
+@media (max-width: 1200px) {
+  .navbar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px 20px;
+  }
+
+  .nav-links {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    gap: 6px;
+    padding: 2px 0;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .navbar { padding: 8px 12px; }
+
+  .nav-logo-icon,
+  .user-avatar {
+    width: 38px;
+    height: 38px;
+  }
+
+  .nav-user {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .nav-user > button { margin-left: 4px !important; }
+
+  .nav-btn {
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+}
+
+/* ---------- Paneles de cliente y entrenador ---------- */
+.dashboard-main,
+.dashboard-split > *,
+.dashboard-main > * {
+  min-width: 0;
+}
+
+/* Resumen de métricas: etiqueta y valor separados (se leía "Progreso3.0 kg") */
+.summary-item > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+
+.data-value,
+.exercise-info,
+.goal-info span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+  .dashboard-split { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 768px) {
+  /* Espacio para que el botón flotante del chat no tape lo último de la página */
+  .dashboard-main { padding-bottom: 96px; }
+
+  .glow-text { font-size: 28px; }
+
+  /* Tarjetas de indicadores de a dos, no una por fila */
+  .dashboard-main .metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .metric-card { gap: 12px; }
+
+  .metric-content h2 {
+    font-size: clamp(19px, 5.8vw, 26px);
+    overflow-wrap: anywhere;
+  }
+
+  .activity-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .activity-summary .metric-card { padding: 12px 10px; }
+
+  .exercise-details {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+  }
+
+  .sidebar-card { padding: 18px; }
+
+  .force-selector { min-width: 0; }
+}
+
+/* Celulares muy pequeños (320 a 359px) */
+@media (max-width: 359px) {
+  .objetivo-card.p-24,
+  .rutina-card-premium { padding: 16px; }
+
+  .objetivo-card > .flex-between {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .muscle-group-title { font-size: 20px; }
+  .card-details-grid { gap: 16px 6px; }
+  .rutina-card-premium .primary-btn,
+  .rutina-card-premium .secondary-btn { padding-left: 10px; padding-right: 10px; }
+  .detail-item { gap: 8px; }
+
+  .activity-summary .metric-card { padding: 10px 6px; }
+  .activity-summary .metric-card span { font-size: 10px; }
+
+  .admin-cabecera { flex-wrap: wrap; }
+  .r-grid-4 > .glass-panel h2,
+  .r-grid-4 > .glass-panel h3 { font-size: 17px !important; }
+}
+
+/* El botón Exportar queda a la izquierda cuando la cabecera del admin se parte en dos líneas */
+@media (max-width: 1023px) {
+  .menu-exportar {
+    left: 0;
+    right: auto !important;
+  }
+}
+
+.rutinas-grid-historia { grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); }
+
+.search-input-wrapper,
+.search-input-wrapper input { min-width: 0; }
+
+@media (max-width: 640px) {
+  /* Indicador: ícono arriba, cifra debajo */
+  .r-indicador {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 12px !important;
+  }
+
+  .chart-title {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .flex-between.mb-24 {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .objetivo-card { overflow-wrap: break-word; }
+  .objetivo-card .status-badge { flex-shrink: 0; white-space: nowrap; }
+
+  .metric-box {
+    padding: 12px 10px;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+}
+
+/* ---------- Panel de administración ---------- */
+/* El body centrado (flex) de las pantallas de registro hacía crecer el panel hacia ambos lados */
+body:has(.panel-admin) {
+  display: block;
+  padding: 0;
+}
+
+.panel-admin {
+  width: 100%;
+  min-width: 0;
+  padding: 40px 20px;
+}
+
+@media (max-width: 768px) {
+  .panel-admin { padding: 12px 12px 96px; }
+
+  .admin-avatar {
+    width: 48px !important;
+    height: 48px !important;
+    border-radius: 14px !important;
+  }
+
+  .admin-avatar svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+@media (max-width: 640px) {
+  /* El panel de avisos ocupa el ancho de la cabecera en vez de salirse por la izquierda */
+  .admin-cabecera { position: relative; z-index: 20; }
+  .admin-campana { position: static !important; }
+
+  /* El contador no puede anclarse a la campana (ahora es static): se dibuja en la misma celda */
+  .admin-campana { display: grid; }
+  .admin-campana > .glass-panel,
+  .admin-campana > .admin-contador { grid-area: 1 / 1; }
+
+  .admin-campana > .admin-contador {
+    position: relative !important;
+    place-self: start end;
+    margin: -5px -5px 0 0;
+    top: 0 !important;
+    right: 0 !important;
+  }
+
+  /* Título en una línea y botones más pequeños, para que no se monten */
+  .admin-cabecera h1 { font-size: 17px !important; }
+
+  .admin-cabecera .admin-campana > .glass-panel,
+  .admin-cabecera > div > button { padding: 9px !important; }
+
+  .admin-avisos {
+    left: 0;
+    right: 0 !important;
+    top: calc(100% + 8px) !important;
+    width: auto !important;
+  }
+}
+
+/* ---------- Clientes del entrenador: lista + detalle ----------
+   En tablet y celular se ve una cosa a la vez: la lista, o el cliente elegido. */
+.r-maestro-detalle {
+  display: flex;
+  gap: 24px;
+  flex: 1;
+  min-height: 600px;
+}
+
+.r-maestro {
+  width: 300px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.r-detalle {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 1024px) {
+  .r-maestro-detalle {
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  .r-maestro { width: 100%; }
+
+  /* La tabla general ya muestra a todos los clientes: aquí solo queda el buscador */
+  .r-maestro-lista { display: none; }
+
+  .r-maestro-detalle.con-cliente .r-maestro { display: none; }
+}
+
+/* ---------- Ejercicios editables (rutina propia y editor del entrenador) ---------- */
+@media (max-width: 640px) {
+  .r-fila { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .r-fila > :first-child { grid-column: 1 / -1; }
+
+  /* Fila de ejercicio: nombre arriba; series, repeticiones, descanso y quitar debajo */
+  .r-fila.r-ejercicio { grid-template-columns: repeat(3, minmax(0, 1fr)) 40px; }
+  .r-fila.r-cabecera > :first-child,
+  .r-fila.r-cabecera > :last-child { display: none; }
+}
+
+/* ---------- Pantallas táctiles ---------- */
+/* iPhone y iPad hacen zoom al tocar un campo con letra menor de 16px */
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* Íconos decorativos que en celular le quitan espacio al texto */
+@media (max-width: 480px) {
+  .r-solo-ancho { display: none !important; }
+}

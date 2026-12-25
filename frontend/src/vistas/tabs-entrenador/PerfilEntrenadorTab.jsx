@@ -176,15 +176,15 @@ const PerfilEntrenadorTab = ({ userData, token }) => {
         <div className="tab-content-wrapper" style={{ animation: 'fadeIn 0.5s ease', padding: '20px 0' }}>
 
             {/* Trainer Header Card */}
-            <div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', marginBottom: '24px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '24px' }}>
-                        <div style={{ width: '100px', height: '100px', borderRadius: '16px', background: 'linear-gradient(135deg, #ff8c42, #ff6b35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', fontWeight: 'bold', color: '#fff', boxShadow: '0 8px 16px rgba(255, 107, 53, 0.3)' }}>
+            <div className="glass-panel" style={{ padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px', marginBottom: '24px' }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 'clamp(14px, 2vw, 24px)', minWidth: 0 }}>
+                        <div style={{ width: 'clamp(64px, 8vw, 100px)', aspectRatio: '1', flexShrink: 0, borderRadius: '16px', background: 'linear-gradient(135deg, #ff8c42, #ff6b35)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 'clamp(20px, 2.4vw, 32px)', fontWeight: 'bold', color: '#fff', boxShadow: '0 8px 16px rgba(255, 107, 53, 0.3)' }}>
                             {initials}
                         </div>
                         <div>
-                            <h1 className="glow-text" style={{ fontSize: '32px', margin: '0 0 8px 0' }}>{nombreCompleto}</h1>
-                            <div style={{ display: 'flex', gap: '16px', color: '#aaa', fontSize: '14px', alignItems: 'center' }}>
+                            <h1 className="glow-text" style={{ fontSize: 'clamp(20px, 2.4vw, 32px)', margin: '0 0 8px 0' }}>{nombreCompleto}</h1>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', color: '#aaa', fontSize: '14px', alignItems: 'center' }}>
                                 <span style={{ color: '#fff', background: '#d6541f', padding: '4px 12px', borderRadius: '12px', fontSize: '12px', fontWeight: 'bold' }}>Entrenador Personal</span>
                                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><MapPin size={14} /> GYMTRACK</span>
                                 {entrenador.especialidad && <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><Building2 size={14} /> {entrenador.especialidad}</span>}
@@ -196,20 +196,20 @@ const PerfilEntrenadorTab = ({ userData, token }) => {
                     </button>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px', marginTop: '30px' }}>
-                    <div style={{ background: '#1c1c1e', padding: '20px', borderRadius: '12px', border: '1px solid #333' }}>
+                <div className="r-grid-4" style={{ gap: 'clamp(12px, 1.6vw, 20px)', marginTop: '30px' }}>
+                    <div style={{ background: '#1c1c1e', padding: 'clamp(14px, 1.6vw, 20px)', borderRadius: '12px', border: '1px solid #333' }}>
                         <p style={{ color: '#aaa', fontSize: '12px', margin: '0 0 8px 0' }}>Capacidad Máxima</p>
                         <h2 style={{ fontSize: '28px', color: '#fff', margin: 0 }}>{entrenador.capacidad_maxima ?? '--'}</h2>
                     </div>
-                    <div style={{ background: '#1c1c1e', padding: '20px', borderRadius: '12px', border: '1px solid #333' }}>
+                    <div style={{ background: '#1c1c1e', padding: 'clamp(14px, 1.6vw, 20px)', borderRadius: '12px', border: '1px solid #333' }}>
                         <p style={{ color: '#aaa', fontSize: '12px', margin: '0 0 8px 0' }}>Años de Experiencia</p>
                         <h2 style={{ fontSize: '28px', color: '#fff', margin: 0 }}>{entrenador.experiencia_anios !== undefined && entrenador.experiencia_anios !== null ? entrenador.experiencia_anios : '--'} años</h2>
                     </div>
-                    <div style={{ background: '#1c1c1e', padding: '20px', borderRadius: '12px', border: '1px solid #333' }}>
+                    <div style={{ background: '#1c1c1e', padding: 'clamp(14px, 1.6vw, 20px)', borderRadius: '12px', border: '1px solid #333' }}>
                         <p style={{ color: '#aaa', fontSize: '12px', margin: '0 0 8px 0' }}>Sesiones este Mes</p>
                         <h2 style={{ fontSize: '28px', color: '#fff', margin: 0 }}>{sesionesMes ?? '--'}</h2>
                     </div>
-                    <div style={{ background: '#1c1c1e', padding: '20px', borderRadius: '12px', border: '1px solid #333' }}>
+                    <div style={{ background: '#1c1c1e', padding: 'clamp(14px, 1.6vw, 20px)', borderRadius: '12px', border: '1px solid #333' }}>
                         <p style={{ color: '#aaa', fontSize: '12px', margin: '0 0 8px 0' }}>Valoración de clientes</p>
                         <h2 style={{ fontSize: '28px', color: '#ffb703', margin: 0 }}>
                             {valoracion?.total_valoraciones > 0 ? `★ ${valoracion.promedio}` : '--'}
@@ -220,7 +220,7 @@ const PerfilEntrenadorTab = ({ userData, token }) => {
             </div>
 
             {/* Sub-Navigation */}
-            <div style={{ display: 'flex', gap: '10px', marginBottom: '24px', overflowX: 'auto', paddingBottom: '10px' }}>
+            <div className="r-pestanas" style={{ gap: '10px', marginBottom: '24px', paddingBottom: '10px' }}>
                 <button onClick={() => setSubTab('informacion')} style={{ background: subTab === 'informacion' ? '#cf5c2a' : 'transparent', border: subTab === 'informacion' ? '1px solid #ff6b35' : '1px solid #333', color: '#fff', padding: '10px 20px', borderRadius: '12px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', transition: 'all 0.3s' }}>
                     <User size={16} /> Información Personal
                 </button>
@@ -240,8 +240,8 @@ const PerfilEntrenadorTab = ({ userData, token }) => {
 
             {/* Sub-Tabs Content */}
             {subTab === 'informacion' && (
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '24px', animation: 'fadeIn 0.3s ease' }}>
-                    <div className="glass-panel" style={{ padding: '30px', borderRadius: '16px' }}>
+                <div className="r-split" style={{ gap: 'clamp(12px, 1.9vw, 24px)', animation: 'fadeIn 0.3s ease' }}>
+                    <div className="glass-panel" style={{ padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
                             <div style={{ background: 'rgba(255,107,53,0.1)', padding: '10px', borderRadius: '50%' }}>
                                 <User color="#ff6b35" size={20} />
@@ -276,7 +276,7 @@ const PerfilEntrenadorTab = ({ userData, token }) => {
                         </div>
                     </div>
 
-                    <div className="glass-panel" style={{ padding: '30px', borderRadius: '16px' }}>
+                    <div className="glass-panel" style={{ padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
                             <div style={{ background: 'rgba(255,107,53,0.1)', padding: '10px', borderRadius: '50%' }}>
                                 <Award color="#ff6b35" size={20} />
@@ -310,13 +310,13 @@ const PerfilEntrenadorTab = ({ userData, token }) => {
             {subTab === 'certificaciones' && <CertificacionesTab />}
 
             {subTab === 'clientes' && (
-                <div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', color: '#aaa' }}>
+                <div className="glass-panel" style={{ padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px', color: '#aaa' }}>
                     Gestiona a tus clientes desde la pestaña <b style={{ color: '#fff' }}>Clientes</b> del menú lateral: allí puedes ver su progreso, actualizar su información de salud e invitar nuevos clientes.
                 </div>
             )}
 
             {subTab === 'fitbot' && (
-                <div className="glass-panel" style={{ padding: '30px', borderRadius: '16px', color: '#aaa' }}>
+                <div className="glass-panel" style={{ padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px', color: '#aaa' }}>
                     Fit Bot (asistente con Gemini) genera las rutinas y planes de alimentación de tus clientes. Puedes revisar los planes generados en la pestaña <b style={{ color: '#fff' }}>Plan Nutricional</b>.
                 </div>
             )}
@@ -328,7 +328,7 @@ const PerfilEntrenadorTab = ({ userData, token }) => {
                             <h2 style={{ margin: 0, color: '#fff', fontSize: '20px' }}>Editar perfil</h2>
                             <button type="button" onClick={() => setEditOpen(false)} style={{ background: 'transparent', border: 'none', color: '#aaa', cursor: 'pointer' }}><X size={20} /></button>
                         </div>
-                        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                        <div className="r-grid-2" style={{ gap: '16px' }}>
                             {campo('nombre', 'Nombre *')}
                             {campo('apellido', 'Apellido')}
                             {campo('especialidad', 'Especialidad')}

@@ -1,0 +1,90 @@
+/* Lo propio de la ventana de entrenamiento; la base está en Ventana.css */
+.resultado-chispa {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.resultado-cifras {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 24px 0 0;
+}
+
+.resultado-cifras > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 14px;
+}
+
+.resultado-cifras svg { color: var(--tono); }
+
+.resultado-cifras dd {
+  margin: 0;
+  font-size: clamp(1.05rem, 5.6vw, 1.35rem);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.resultado-cifras dt {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.resultado-logros {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resultado-logros li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  text-align: left;
+  background: rgba(255, 107, 53, 0.1);
+  border-radius: 14px;
+}
+
+.resultado-logros svg {
+  flex-shrink: 0;
+  color: #ff8c42;
+  fill: #ff8c42;
+}
+
+.resultado-logros div {
+  flex: 1;
+  min-width: 0;
+}
+
+.resultado-logros span {
+  display: block;
+  font-size: 0.75rem;
+  color: #ffb489;
+}
+
+.resultado-logros strong {
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.resultado-logros em {
+  font-size: 0.8rem;
+  font-style: normal;
+  font-weight: 700;
+  white-space: nowrap;
+  color: #ff8c42;
+}
+
+@media (max-height: 520px) {
+  .resultado-cifras { margin-top: 14px; }
+}

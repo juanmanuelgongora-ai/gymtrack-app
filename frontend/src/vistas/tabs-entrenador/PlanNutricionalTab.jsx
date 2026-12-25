@@ -86,12 +86,12 @@ const PlanNutricionalTab = () => {
     ];
 
     if (loadingClientes) {
-        return <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>Cargando clientes...</div>;
+        return <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', textAlign: 'center', color: '#aaa' }}>Cargando clientes...</div>;
     }
 
     if (clientes.length === 0) {
         return (
-            <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>
+            <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', textAlign: 'center', color: '#aaa' }}>
                 <User size={32} style={{ opacity: 0.5, marginBottom: '10px' }} />
                 <p>Aún no hay clientes activos.</p>
             </div>
@@ -109,12 +109,12 @@ const PlanNutricionalTab = () => {
                     </p>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.05)', padding: '8px 16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.05)', padding: '8px 16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', minWidth: 0, maxWidth: '100%' }}>
                     <Search size={16} color="#aaa" />
                     <select
                         value={selectedClient}
                         onChange={(e) => setSelectedClient(e.target.value)}
-                        style={{ background: 'transparent', color: '#fff', border: 'none', outline: 'none', fontSize: '15px', cursor: 'pointer' }}
+                        style={{ background: 'transparent', color: '#fff', border: 'none', outline: 'none', fontSize: '15px', cursor: 'pointer', minWidth: 0, maxWidth: '100%' }}
                     >
                         {clientes.map(c => (
                             <option key={c.id} value={c.id} style={{ color: '#000' }}>{c.name}{c.plan ? ` · ${c.plan}` : ''}{c.beneficios && !c.beneficios.nutricion_entrenador ? ' (sin seguimiento nutricional)' : ''}</option>
@@ -124,14 +124,14 @@ const PlanNutricionalTab = () => {
             </div>
 
             {loadingPlan ? (
-                <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>Cargando plan...</div>
+                <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', textAlign: 'center', color: '#aaa' }}>Cargando plan...</div>
             ) : bloqueo ? (
-                <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>
+                <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', textAlign: 'center', color: '#aaa' }}>
                     <Apple size={32} style={{ opacity: 0.5, marginBottom: '10px' }} />
                     <p style={{ margin: 0 }}>{bloqueo}</p>
                 </div>
             ) : !plan || dias.length === 0 ? (
-                <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>
+                <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', textAlign: 'center', color: '#aaa' }}>
                     <Apple size={32} style={{ opacity: 0.5, marginBottom: '10px' }} />
                     <p style={{ margin: 0 }}>Este cliente aún no tiene un plan de alimentación. Se genera automáticamente desde su pestaña “Alimentación”.</p>
                 </div>
@@ -151,7 +151,7 @@ const PlanNutricionalTab = () => {
                         ))}
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 350px', gap: '24px', alignItems: 'start' }}>
+                    <div className="r-split" style={{ '--cols': 'minmax(0, 1fr) 350px', gap: 'clamp(12px, 1.9vw, 24px)', alignItems: 'start' }}>
                         <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px' }}>
                             <h3 style={{ margin: '0 0 8px 0', color: '#fff', fontSize: '18px' }}>Comidas del {dia?.dia || 'día'}</h3>
                             <p style={{ color: '#888', fontSize: '13px', margin: '0 0 24px 0' }}>{comidas.length} comidas con horarios sugeridos</p>
@@ -160,17 +160,17 @@ const PlanNutricionalTab = () => {
                                 {comidas.map((meal, idx) => {
                                     const IconComponent = ICONOS[idx % ICONOS.length];
                                     return (
-                                        <div key={meal.id || idx} style={{ display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: '16px', gap: '16px' }}>
-                                            <div style={{ width: '70px', borderRight: '1px solid rgba(255,255,255,0.1)', paddingRight: '16px', color: '#aaa', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                                        <div key={meal.id || idx} style={{ display: 'flex', alignItems: 'center', background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: '12px', padding: 'clamp(12px, 1.3vw, 16px)', gap: 'clamp(10px, 1.3vw, 16px)' }}>
+                                            <div style={{ flexShrink: 0, borderRight: '1px solid rgba(255,255,255,0.1)', paddingRight: 'clamp(10px, 1.3vw, 16px)', color: '#aaa', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                                 <Clock size={12} /> <b>{meal.hora || '--:--'}</b>
                                             </div>
-                                            <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(255, 107, 53, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                                            <div className="r-solo-ancho" style={{ width: '40px', height: '40px', flexShrink: 0, borderRadius: '10px', background: 'rgba(255, 107, 53, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                                 <IconComponent size={20} color="#ff6b35" />
                                             </div>
-                                            <div style={{ flex: 1 }}>
+                                            <div style={{ flex: 1, minWidth: 0 }}>
                                                 <h4 style={{ color: '#fff', fontSize: '15px', margin: '0 0 4px 0' }}>{meal.nombre}</h4>
                                                 {meal.descripcion && <p style={{ color: '#999', fontSize: '13px', margin: '0 0 6px 0' }}>{meal.descripcion}</p>}
-                                                <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', alignItems: 'center' }}>
                                                     <span style={{ color: '#ff6b35', fontSize: '13px', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
                                                         <Flame size={12} /> {meal.kcal} kcal
                                                     </span>
@@ -193,7 +193,7 @@ const PlanNutricionalTab = () => {
                                     <h3 style={{ margin: 0, color: '#fff', fontSize: '16px' }}>Total del día</h3>
                                     <Target size={18} color="#ff6b35" />
                                 </div>
-                                <h2 style={{ margin: 0, color: '#fff', fontSize: '32px' }}>{total.kcal} <span style={{ fontSize: '16px', color: '#666' }}>kcal</span></h2>
+                                <h2 style={{ margin: 0, color: '#fff', fontSize: 'clamp(20px, 2.4vw, 32px)' }}>{total.kcal} <span style={{ fontSize: '16px', color: '#666' }}>kcal</span></h2>
                             </div>
 
                             {agua?.historial?.length > 0 && (

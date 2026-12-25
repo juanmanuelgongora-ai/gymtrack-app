@@ -126,7 +126,7 @@ const ValorarEntrenadores = ({ recargar = 0 }) => {
             ) : entrenadores.length === 0 ? (
                 <p style={{ color: '#666', margin: 0 }}>Todavía no hay entrenadores activos en el gimnasio.</p>
             ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '16px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 320px), 1fr))', gap: '16px' }}>
                     {entrenadores.map(e => {
                         const b = borradores[e.id] || { puntuacion: 0, comentario: '' };
                         const sinCambios = e.mi_valoracion && e.mi_valoracion.puntuacion === b.puntuacion && (e.mi_valoracion.comentario || '') === (b.comentario || '');

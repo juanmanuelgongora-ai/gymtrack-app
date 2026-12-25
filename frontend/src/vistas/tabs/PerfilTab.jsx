@@ -5,6 +5,7 @@ import EstadisticasEntrenamiento from '../../componentes/EstadisticasEntrenamien
 import PlanBeneficiosCard from '../../componentes/PlanBeneficiosCard';
 import { usePlanBeneficios } from '../../logica/planes';
 import '../../estilos/tabs.css';
+import { avisar, avisarError } from '../../logica/dialogos';
 
 const API_URL = '/api';
 
@@ -167,10 +168,10 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
         updateUser(data.user);
       } else {
         const err = await res.json();
-        alert('Error al actualizar: ' + (err.message || 'Error desconocido'));
+        avisarError('No se pudo actualizar tu perfil', err.message || 'Inténtalo de nuevo.');
       }
     } catch (err) {
-      alert('Error de conexión.');
+      avisarError('No se pudo actualizar tu perfil');
     }
     setSaving(false);
   };
@@ -195,10 +196,10 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
         updateUser({ ...userData, foto_url: data.foto_url });
       } else {
         const err = await res.json();
-        alert('Error al subir foto: ' + (err.message || 'Error desconocido'));
+        avisarError('No se pudo subir la foto', err.message || 'Inténtalo con otra imagen.');
       }
     } catch (err) {
-      alert('Error al conectar con el servidor.');
+      avisarError('No se pudo subir la foto');
     }
     setUploadingPhoto(false);
   };
@@ -222,14 +223,14 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
         if (data.logros_desbloqueados && data.logros_desbloqueados.length > 0) {
           if (onLogrosUnlocked) onLogrosUnlocked(data.logros_desbloqueados);
         } else {
-          alert('Métrica guardada correctamente.');
+          avisar({ tipo: 'exito', titulo: '¡Medición guardada!', texto: 'Ya aparece en tu historial métrico.' });
         }
       } else {
         const err = await res.json();
-        alert('Error al guardar: ' + (err.message || 'Error desconocido'));
+        avisarError('No se pudo guardar la medición', err.message || 'Inténtalo de nuevo.');
       }
     } catch (err) {
-      alert('Error de conexión.');
+      avisarError('No se pudo guardar la medición');
     }
     setSaving(false);
   };
@@ -380,7 +381,7 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
             </div>
 
             {isEditing ? (
-              <div className="form-grid">
+              <div className="form-grid" style={{ gridTemplateColumns: 'minmax(0, 1fr)', gap: 16 }}>
                 <div className="grid-2">
                   <div className="form-group"><label>Nombre</label><input value={profileFormData.nombre} onChange={e => setProfileFormData({ ...profileFormData, nombre: e.target.value })} className="input-field" /></div>
                   <div className="form-group"><label>Apellido</label><input value={profileFormData.apellido} onChange={e => setProfileFormData({ ...profileFormData, apellido: e.target.value })} className="input-field" /></div>
@@ -432,7 +433,7 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
           {showMetricaForm && (
             <div className="glass-panel p-24" style={{ marginBottom: 24, animation: 'fadeIn 0.3s ease' }}>
               <h4 style={{ marginBottom: 16, color: '#ff6b35' }}>Registrar Nueva Medición</h4>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16 }}>
+              <div className="r-grid-3 r-compacta" style={{ gap: 16 }}>
                 {[
                   { label: 'Peso (kg)', name: 'peso_kg', placeholder: 'ej: 75' },
                   { label: 'Altura (cm)', name: 'altura_cm', placeholder: 'ej: 175' },
@@ -483,7 +484,7 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
                       {new Date(m.fecha).getDate()}
                     </div>
                   </div>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '12px', flex: 1, textAlign: 'center' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 80px), 1fr))', gap: '12px', flex: 1, minWidth: 0, textAlign: 'center' }}>
                     {m.peso_kg && <div><p className="text-secondary" style={{ fontSize: '0.7rem', marginBottom: 4 }}>Peso</p><p className="font-bold" style={{ fontSize: '1rem' }}>{m.peso_kg} kg</p></div>}
                     {m.imc && <div><p className="text-secondary" style={{ fontSize: '0.7rem', marginBottom: 4 }}>IMC</p><p className="font-bold" style={{ fontSize: '1rem' }}>{m.imc}</p></div>}
                     {m.grasa_corporal && <div><p className="text-secondary" style={{ fontSize: '0.7rem', marginBottom: 4 }}>Grasa</p><p className="font-bold" style={{ fontSize: '1rem' }}>{m.grasa_corporal}%</p></div>}
@@ -541,7 +542,7 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
 
         const handleSaveCustomRoutine = async () => {
           const invalidDay = customDays.find(d => !d.dia.trim() || d.ejercicios.some(e => !e.nombre.trim()));
-          if (invalidDay) { alert('Por favor completa el nombre de cada día y ejercicio.'); return; }
+          if (invalidDay) { avisarError('Faltan datos', 'Escribe el nombre de cada día y de cada ejercicio.'); return; }
           setSavingCustom(true);
           setCustomSaved(false);
           try {
@@ -551,8 +552,8 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
               body: JSON.stringify({ plan_semanal: { dias: customDays } })
             });
             if (res.ok) { setCustomSaved(true); setTimeout(() => setCustomSaved(false), 4000); }
-            else { const err = await res.json(); alert('Error al guardar: ' + (err.message || 'Error desconocido')); }
-          } catch { alert('Error de conexión.'); }
+            else { const err = await res.json(); avisarError('No se pudo guardar la rutina', err.message || 'Inténtalo de nuevo.'); }
+          } catch { avisarError('No se pudo guardar la rutina'); }
           setSavingCustom(false);
         };
 
@@ -576,7 +577,7 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
             {customDays.map((day, dIdx) => (
               <div key={dIdx} className="glass-panel p-24" style={{ marginBottom: 20 }}>
                 {/* Day header */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: 12, marginBottom: 16, alignItems: 'end' }}>
+                <div className="r-fila" style={{ '--cols': '1fr 1fr 1fr auto', gap: 12, marginBottom: 16, alignItems: 'end' }}>
                   <div className="form-group">
                     <label>Nombre del día</label>
                     <input className="input-field" placeholder="ej: Lunes" value={day.dia}
@@ -609,8 +610,8 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
                 {/* Exercises */}
                 <div style={{ display: 'grid', gap: 10, marginBottom: 12 }}>
                   {day.ejercicios.map((ej, eIdx) => (
-                    <div key={eIdx} style={{
-                      display: 'grid', gridTemplateColumns: '2fr 80px 100px 100px auto', gap: 10, alignItems: 'end',
+                    <div key={eIdx} className="r-fila r-ejercicio" style={{
+                      '--cols': '2fr 80px 100px 100px auto', gap: 10, alignItems: 'end',
                       background: 'rgba(255,255,255,0.03)', borderRadius: 8, padding: '10px 12px'
                     }}>
                       <div className="form-group" style={{ margin: 0 }}>
@@ -624,7 +625,7 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
                           onChange={e => updateExercise(dIdx, eIdx, 'series', parseInt(e.target.value) || 1)} />
                       </div>
                       <div className="form-group" style={{ margin: 0 }}>
-                        {eIdx === 0 && <label style={{ display: 'block', fontSize: '0.72rem', color: 'rgba(255,255,255,0.45)', marginBottom: 4 }}>Repeticiones</label>}
+                        {eIdx === 0 && <label style={{ display: 'block', fontSize: '0.72rem', color: 'rgba(255,255,255,0.45)', marginBottom: 4 }}>Reps</label>}
                         <input className="input-field" placeholder="10-12" value={ej.repeticiones}
                           onChange={e => updateExercise(dIdx, eIdx, 'repeticiones', e.target.value)} />
                       </div>
@@ -674,7 +675,7 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
         .flex-center { display: flex; align-items: center; justify-content: center; }
         .min-h-50 { min-height: 50vh; }
         .flex-align-center { display: flex; align-items: center; }
-        .flex-between { display: flex; align-items: center; justify-content: space-between; }
+        .flex-between { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
         .gap-12 { gap: 12px; }
         .gap-8 { gap: 8px; }
         .mb-24 { margin-bottom: 24px; }
@@ -682,7 +683,7 @@ export default function PerfilTab({ onLogrosUnlocked, setView, setActiveTab }) {
         .icon-btn:hover { background: rgba(255,255,255,0.05); color: #ff6b35; }
         .btn-sm { padding: 6px 12px; font-size: 0.8rem; }
         .form-grid { display: grid; gap: 16px; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
         .form-group label { display: block; font-size: 0.78rem; color: rgba(255,255,255,0.6); margin-bottom: 6px; }
         .input-field { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; padding: 10px 12px; color: #fff; width: 100%; font-size: 0.9rem; }
         .input-field:focus { border-color: #ff6b35; outline: none; }

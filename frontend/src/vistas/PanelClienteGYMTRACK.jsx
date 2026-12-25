@@ -24,9 +24,11 @@ import BodyMetricsWidget from '../componentes/BodyMetricsWidget';
 import ChatSoporte from '../componentes/ChatSoporte';
 import AvisosToast from '../componentes/AvisosToast';
 import useAvisosTiempoReal from '../logica/useAvisosTiempoReal';
+import usePestanaVisible from '../logica/usePestanaVisible';
 
 const PanelClienteGYMTRACK = ({ onLogout, activeTab, setActiveTab, autoStartPlan, setAutoStartPlan, setView }) => {
   const { token, userData } = useUser();
+  const menuRef = usePestanaVisible(activeTab);
   const clienteData = userData?.cliente || {};
 
   const userFirstName = userData?.nombre || 'Usuario';
@@ -71,9 +73,9 @@ const PanelClienteGYMTRACK = ({ onLogout, activeTab, setActiveTab, autoStartPlan
   const [loading, setLoading] = useState(true);
   const [exerciseProgress, setExerciseProgress] = useState({});
 
-  const handleLogrosUnlocked = (logros) => {
+  const handleLogrosUnlocked = (logros, { avisar = true } = {}) => {
     if (logros && logros.length > 0) {
-      setNewLogros(logros);
+      if (avisar) setNewLogros(logros);
       setLogrosCount(prev => prev + logros.length);
     }
     // Siempre actualizamos las estadísticas (racha, etc) independientemente de si hay logros
@@ -457,9 +459,9 @@ const PanelClienteGYMTRACK = ({ onLogout, activeTab, setActiveTab, autoStartPlan
             <p>Entrena con datos, mejora con resultados</p>
           </div>
         </div>
-        <div className="nav-links">
+        <div className="nav-links" ref={menuRef}>
           {['inicio', 'rutina', 'clases', 'objetivos', 'logros', 'alimentacion', 'ejercicios', 'perfil'].map(tab => (
-            <button key={tab} className={`nav-btn ${activeTab === tab ? 'active' : ''}`} onClick={() => setActiveTab(tab)}>
+            <button key={tab} data-activa={activeTab === tab} className={`nav-btn ${activeTab === tab ? 'active' : ''}`} onClick={() => setActiveTab(tab)}>
               {tab === 'inicio' && <Dumbbell size={18} />}
               {tab === 'rutina' && <Activity size={18} />}
               {tab === 'clases' && <CalendarDays size={18} />}

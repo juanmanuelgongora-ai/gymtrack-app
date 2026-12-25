@@ -32,7 +32,7 @@ export default function PlanBeneficiosCard({ plan, onMejorar }) {
         )}
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 16 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 12, marginBottom: 16 }}>
         <div className="force-mini-card">
           <span className="text-secondary" style={{ fontSize: '0.75rem' }}>Clases reservadas a la vez</span>
           <strong style={{ display: 'block', marginTop: 6 }}>{textoLimite(uso.clases_reservadas ?? 0, b.clases_simultaneas)}</strong>
@@ -47,7 +47,7 @@ export default function PlanBeneficiosCard({ plan, onMejorar }) {
         </div>
       </div>
 
-      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 8 }}>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))', gap: 8 }}>
         {lista.map(item => (
           <li key={item.texto} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.88rem', color: item.incluido ? '#ddd' : '#666' }}>
             {item.incluido ? <Check size={16} color="#22c55e" /> : <X size={16} color="#666" />}

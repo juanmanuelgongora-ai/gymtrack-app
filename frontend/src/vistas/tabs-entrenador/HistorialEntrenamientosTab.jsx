@@ -63,12 +63,12 @@ const HistorialEntrenamientosTab = () => {
     const ultimasSesiones = (cliente?.sesiones || []).slice(0, 8);
 
     if (loading) {
-        return <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>Cargando historial...</div>;
+        return <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', textAlign: 'center', color: '#aaa' }}>Cargando historial...</div>;
     }
 
     if (clientes.length === 0) {
         return (
-            <div className="glass-panel" style={{ padding: '40px', textAlign: 'center', color: '#aaa' }}>
+            <div className="glass-panel" style={{ padding: 'clamp(18px, 3vw, 40px)', textAlign: 'center', color: '#aaa' }}>
                 <User size={32} style={{ opacity: 0.5, marginBottom: '10px' }} />
                 <p>Aún no hay clientes activos con entrenamientos registrados.</p>
             </div>
@@ -77,19 +77,19 @@ const HistorialEntrenamientosTab = () => {
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', animation: 'fadeIn 0.4s ease' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
                     <h2 style={{ fontSize: '24px', margin: '0 0 8px 0', color: '#fff' }}>Historial de Entrenamientos</h2>
                     <p style={{ color: '#888', margin: 0, fontSize: '14px' }}>Visualiza la actividad y rendimiento de tus clientes</p>
                 </div>
                 
                 {/* Selector de Clientes */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.05)', padding: '8px 16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px', background: 'rgba(255,255,255,0.05)', padding: '8px 16px', borderRadius: '12px', border: '1px solid rgba(255,255,255,0.1)', minWidth: 0, maxWidth: '100%' }}>
                     <Search size={16} color="#aaa" />
                     <select 
                         value={selectedClient} 
                         onChange={(e) => setSelectedClient(e.target.value)}
-                        style={{ background: 'transparent', color: '#fff', border: 'none', outline: 'none', fontSize: '15px', cursor: 'pointer' }}
+                        style={{ background: 'transparent', color: '#fff', border: 'none', outline: 'none', fontSize: '15px', cursor: 'pointer', minWidth: 0 }}
                     >
                         {clientes.map(c => (
                             <option key={c.id} value={c.id} style={{ color: '#000' }}>{c.name}</option>
@@ -99,7 +99,7 @@ const HistorialEntrenamientosTab = () => {
             </div>
 
             {/* Metricas Resumen */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '20px' }}>
+            <div className="r-grid-3" style={{ gap: 'clamp(12px, 1.6vw, 20px)' }}>
                 <div className="glass-panel" style={{ padding: '24px', borderRadius: '16px', borderLeft: '4px solid #ff6b35' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '15px' }}>
                         <div style={{ padding: '10px', background: 'rgba(255, 107, 53, 0.1)', borderRadius: '10px' }}>
@@ -144,8 +144,8 @@ const HistorialEntrenamientosTab = () => {
             </div>
 
             {/* Grafico de Barras - Actividad ultimos 7 dias */}
-            <div className="glass-panel" style={{ padding: '30px', borderRadius: '16px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '30px' }}>
+            <div className="glass-panel" style={{ padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', marginBottom: '30px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <div style={{ padding: '8px', background: 'rgba(255, 107, 53, 0.1)', borderRadius: '8px' }}>
                             <CalendarDays color="#ff6b35" size={20} />
@@ -164,7 +164,8 @@ const HistorialEntrenamientosTab = () => {
                     display: 'flex', 
                     alignItems: 'flex-end', 
                     justifyContent: 'space-between',
-                    padding: '0 20px',
+                    padding: '0 clamp(0px, 1.5vw, 20px)',
+                    gap: '6px',
                     borderBottom: '1px solid rgba(255,255,255,0.1)',
                     marginTop: '20px'
                 }}>
@@ -173,7 +174,7 @@ const HistorialEntrenamientosTab = () => {
                     <div style={{ position: 'absolute', width: '100%', height: '1px', background: 'rgba(255,255,255,0.05)', bottom: '100%' }}></div>
                     
                     {currentData.dias.map((d, i) => (
-                        <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '40px', zIndex: 2 }}>
+                        <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '40px', minWidth: 0, zIndex: 2 }}>
                             {/* Tooltip on hover simulation */}
                             {d.min > 0 && (
                                 <div style={{ 
@@ -215,7 +216,7 @@ const HistorialEntrenamientosTab = () => {
             </div>
 
             {/* Últimas sesiones registradas */}
-            <div className="glass-panel" style={{ padding: '30px', borderRadius: '16px' }}>
+            <div className="glass-panel" style={{ padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
                     <div style={{ padding: '8px', background: 'rgba(59, 130, 246, 0.1)', borderRadius: '8px' }}>
                         <Activity color="#3b82f6" size={20} />
@@ -228,7 +229,7 @@ const HistorialEntrenamientosTab = () => {
                 ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                         {ultimasSesiones.map(s => (
-                            <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', background: 'rgba(255,255,255,0.03)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                            <div key={s.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px 16px', padding: '12px 16px', background: 'rgba(255,255,255,0.03)', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.05)' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                                     <Target size={16} color="#ff6b35" />
                                     <span style={{ color: '#fff', fontWeight: 600 }}>{s.dia_rutina}</span>

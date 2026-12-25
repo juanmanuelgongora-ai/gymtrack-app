@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Award, Plus, CheckCircle, AlertCircle, Download, Trash2, Calendar, FileText, Building2, X, Loader2 } from 'lucide-react';
 import { useUser } from '../../logica/UserContext';
+import { avisarError, confirmar } from '../../logica/dialogos';
 
 const API_URL = '/api';
 
@@ -52,7 +53,7 @@ const CertificacionesTab = () => {
 
     const handleUpload = async () => {
         if (!newCert.titulo || !newCert.archivo) {
-            alert('Por favor complete el título y seleccione un archivo.');
+            avisarError('Faltan datos', 'Escribe el título y selecciona el archivo del certificado.');
             return;
         }
 
@@ -80,18 +81,24 @@ const CertificacionesTab = () => {
                 fetchCertificados();
             } else {
                 const error = await response.json();
-                alert('Error al subir certificado: ' + (error.message || 'Error desconocido'));
+                avisarError('No se pudo subir el certificado', error.message || 'Inténtalo de nuevo.');
             }
         } catch (error) {
             console.error('Error uploading certificate:', error);
-            alert('Error al conectar con el servidor.');
+            avisarError('No se pudo subir el certificado');
         } finally {
             setUploading(false);
         }
     };
 
     const handleDelete = async (id) => {
-        if (!window.confirm('¿Estás seguro de que quieres eliminar este certificado?')) return;
+        const acepta = await confirmar({
+            titulo: '¿Eliminar este certificado?',
+            texto: 'Se borra también el archivo. No se puede deshacer.',
+            aceptar: 'Eliminar',
+            peligro: true,
+        });
+        if (!acepta) return;
 
         try {
             const response = await fetch(`${API_URL}/entrenador/certificados/${id}`, {
@@ -104,9 +111,12 @@ const CertificacionesTab = () => {
 
             if (response.ok) {
                 fetchCertificados();
+            } else {
+                avisarError('No se pudo eliminar el certificado', 'Inténtalo de nuevo.');
             }
         } catch (error) {
             console.error('Error deleting certificate:', error);
+            avisarError('No se pudo eliminar el certificado');
         }
     };
 
@@ -131,11 +141,11 @@ const CertificacionesTab = () => {
                 a.click();
                 window.URL.revokeObjectURL(url);
             } else {
-                alert('No se pudo descargar el certificado.');
+                avisarError('No se pudo descargar el certificado', 'Es posible que el archivo ya no exista. Inténtalo de nuevo.');
             }
         } catch (error) {
             console.error('Error downloading certificate:', error);
-            alert('Error al conectar con el servidor.');
+            avisarError('No se pudo descargar el certificado');
         }
     };
 
@@ -161,7 +171,7 @@ const CertificacionesTab = () => {
 
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px', animation: 'fadeIn 0.4s ease' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
                 <div>
                     <h2 style={{ fontSize: '24px', margin: '0 0 8px 0', color: '#fff' }}>Mis Certificaciones</h2>
                     <p style={{ color: '#888', margin: 0, fontSize: '14px' }}>Gestiona tus certificados profesionales y acreditaciones</p>
@@ -174,7 +184,7 @@ const CertificacionesTab = () => {
                 </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px', marginBottom: '10px' }}>
+            <div className="r-grid-4" style={{ gap: 'clamp(12px, 1.6vw, 20px)', marginBottom: '10px' }}>
                 <div className="glass-panel" style={{ padding: '20px', borderRadius: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <div>
                         <p style={{ color: '#aaa', fontSize: '12px', margin: '0 0 4px 0' }}>Total Certificados</p>
@@ -207,12 +217,12 @@ const CertificacionesTab = () => {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                 {loading ? (
-                    <div style={{ textAlign: 'center', padding: '40px', color: '#888' }}>
+                    <div style={{ textAlign: 'center', padding: 'clamp(18px, 3vw, 40px)', color: '#888' }}>
                         <Loader2 className="animate-spin" style={{ margin: '0 auto 10px auto' }} />
                         Cargando certificados...
                     </div>
                 ) : certList.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '60px', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px dashed #333' }}>
+                    <div style={{ textAlign: 'center', padding: 'clamp(24px, 4.5vw, 60px)', background: 'rgba(255,255,255,0.03)', borderRadius: '12px', border: '1px dashed #333' }}>
                         <Award size={48} color="#444" style={{ marginBottom: '16px' }} />
                         <h3 style={{ color: '#888', margin: '0 0 8px 0' }}>No tienes certificados registrados</h3>
                         <p style={{ color: '#555', fontSize: '14px' }}>Sube tus acreditaciones para mejorar tu perfil profesional</p>
@@ -221,9 +231,9 @@ const CertificacionesTab = () => {
                     const statusInfo = getStatusColor(cert);
                     return (
                         <div key={cert.id || idx} className="glass-panel" style={{ padding: '24px', borderRadius: '12px', border: '1px solid #3a3a3c' }}>
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '20px' }}>
-                                <div style={{ display: 'flex', gap: '16px' }}>
-                                    <div style={{ width: 48, height: 48, background: '#2c2c2e', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
+                                <div style={{ display: 'flex', gap: '16px', flex: '1 1 220px', minWidth: 0 }}>
+                                    <div style={{ width: 48, height: 48, flexShrink: 0, background: '#2c2c2e', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                                         <Award color="#ff6b35" size={24} />
                                     </div>
                                     <div>
@@ -251,7 +261,7 @@ const CertificacionesTab = () => {
                                     </button>
                                 </div>
                             </div>
-                            <div style={{ background: '#1c1c1e', padding: '16px', borderRadius: '8px', display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                            <div className="r-grid-3" style={{ background: '#1c1c1e', padding: '16px', borderRadius: '8px', gap: '10px', overflowWrap: 'anywhere' }}>
                                 <div>
                                     <span style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#888', fontSize: '11px', textTransform: 'uppercase', letterSpacing: '1px', marginBottom: '4px' }}><Calendar size={12} /> Fecha de Obtención</span>
                                     <b style={{ color: '#fff', fontSize: '13px' }}>{cert.fecha_obtencion ? new Date(cert.fecha_obtencion).toLocaleDateString() : 'N/A'}</b>
@@ -273,7 +283,7 @@ const CertificacionesTab = () => {
             {/* Modal para Agregar Certificado */}
             {showModal && (
                 <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-                    <div className="glass-panel" style={{ width: '100%', maxWidth: '500px', padding: '30px', borderRadius: '16px', border: '1px solid #444', animation: 'fadeIn 0.3s ease' }}>
+                    <div className="glass-panel r-modal" style={{ width: '100%', maxWidth: '500px', padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px', border: '1px solid #444', animation: 'fadeIn 0.3s ease' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
                             <h3 style={{ margin: 0, color: '#fff', fontSize: '20px' }}>Agregar Nuevo Certificado</h3>
                             <button onClick={() => setShowModal(false)} style={{ background: 'transparent', border: 'none', color: '#888', cursor: 'pointer' }}><X size={20} /></button>
@@ -300,7 +310,7 @@ const CertificacionesTab = () => {
                                 />
                             </div>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                            <div className="r-grid-2" style={{ gap: '16px' }}>
                                 <div className="field-group">
                                     <label className="field-label">Fecha Obtención</label>
                                     <input

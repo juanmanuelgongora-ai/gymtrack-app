@@ -170,7 +170,7 @@ export default function EjerciciosTab() {
       </div>
 
       {loading ? (
-        <div style={{ textAlign: 'center', padding: '40px' }}>
+        <div style={{ textAlign: 'center', padding: 'clamp(18px, 3vw, 40px)' }}>
           <p className="glow-text">Cargando biblioteca...</p>
         </div>
       ) : (

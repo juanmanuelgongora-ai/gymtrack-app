@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { Fragment, useState } from 'react';
 import Icons from '../../logica/Icons';
 
 const RegisterEntrenadorView = ({ setView, handleRegister }) => {
@@ -132,7 +132,7 @@ const RegisterEntrenadorView = ({ setView, handleRegister }) => {
     });
 
     return (
-        <div style={{ backgroundColor: '#111', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '40px 20px', color: '#fff' }}>
+        <div style={{ backgroundColor: '#111', width: '100%', minHeight: '100vh', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: 'clamp(20px, 3vw, 40px) clamp(12px, 2vw, 20px)', color: '#fff' }}>
             <div className="logo-container" style={{ marginBottom: 20 }}>
                 <div style={{ background: '#ff6b35', borderRadius: '12px', padding: '10px', display: 'flex' }}>
                     <Icons.Dumbbell color="#fff" />
@@ -140,30 +140,25 @@ const RegisterEntrenadorView = ({ setView, handleRegister }) => {
                 <h2 style={{ marginLeft: 10, color: '#ff6b35' }}>GYM TRACK</h2>
             </div>
 
-            <h1 style={{ color: '#ff6b35', fontSize: '2rem', marginBottom: '8px' }}>Registro de Entrenador</h1>
-            <p style={{ color: '#888', marginBottom: '30px' }}>Únete a nuestro equipo de profesionales fitness</p>
+            <h1 style={{ color: '#ff6b35', fontSize: 'clamp(1.5rem, 5vw, 2rem)', marginBottom: '8px', textAlign: 'center' }}>Registro de Entrenador</h1>
+            <p style={{ color: '#888', marginBottom: '30px', textAlign: 'center' }}>Únete a nuestro equipo de profesionales fitness</p>
 
-            {/* ProgressBar */}
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '40px', width: '100%', maxWidth: '600px', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: step >= 1 ? '#ff6b35' : '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>1</div>
-                    <span style={{ marginLeft: 8, fontSize: '14px', color: step >= 1 ? '#fff' : '#666' }}>Información personal</span>
-                    <div style={{ height: 1, background: step >= 2 ? '#ff6b35' : '#333', flex: 1, margin: '0 10px' }}></div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', flex: 1 }}>
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: step >= 2 ? '#ff6b35' : '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>2</div>
-                    <span style={{ marginLeft: 8, fontSize: '14px', color: step >= 2 ? '#fff' : '#666' }}>Información profesional</span>
-                    <div style={{ height: 1, background: step >= 3 ? '#ff6b35' : '#333', flex: 1, margin: '0 10px' }}></div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
-                    <div style={{ width: 32, height: 32, borderRadius: '50%', background: step === 3 ? '#ff6b35' : '#333', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold' }}>3</div>
-                    <span style={{ marginLeft: 8, fontSize: '14px', color: step === 3 ? '#fff' : '#666' }}>Disponibilidad</span>
-                </div>
+            {/* Pasos: mismos estilos que el registro de cliente, que en celular ponen el texto bajo el número */}
+            <div className="stepper-container" style={{ maxWidth: '700px' }}>
+                {['Información personal', 'Información profesional', 'Disponibilidad'].map((titulo, i) => (
+                    <Fragment key={titulo}>
+                        {i > 0 && <div className="step-line" style={{ background: step > i ? '#ff6b35' : undefined }}></div>}
+                        <div className={`step-item ${step > i ? 'active' : ''}`}>
+                            <div className="step-circle">{i + 1}</div>
+                            <span>{titulo}</span>
+                        </div>
+                    </Fragment>
+                ))}
             </div>
 
-            <div style={{ background: '#1c1c1e', padding: '30px', borderRadius: '16px', width: '100%', maxWidth: '800px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
+            <div style={{ background: '#1c1c1e', padding: 'clamp(16px, 2.6vw, 30px)', borderRadius: '16px', width: '100%', maxWidth: '800px', boxShadow: '0 10px 30px rgba(0,0,0,0.5)' }}>
                 {step === 1 && (
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+                    <div className="r-grid-2" style={{ gap: 'clamp(12px, 1.6vw, 20px)' }}>
                         <div>
                             <label style={{ display: 'block', fontSize: '14px', marginBottom: '8px', color: '#ccc' }}>Ingrese su nombre completo</label>
                             <input name="nombre" value={formData.nombre} onChange={handleInputChange} placeholder="ej: Roberto Martín Gómez" style={inputStyle('nombre')} />
@@ -239,7 +234,7 @@ const RegisterEntrenadorView = ({ setView, handleRegister }) => {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                         <div>
                             <label style={{ display: 'block', fontSize: '14px', marginBottom: '8px', color: '#ccc' }}>Horarios disponibles</label>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                            <div className="r-grid-3 r-compacta" style={{ gap: '10px' }}>
                                 {['L-V (Mañana)', 'L-V (Tarde)', 'L-V (Noche)', 'Sábado (Mañana)', 'Sábado (Tarde)', 'Domingos'].map(h => (
                                     <div key={h} onClick={() => toggleArrayItem('horarios', h)} style={{ padding: '10px', background: isOptionSelected('horarios', h) ? 'rgba(255, 107, 53, 0.2)' : '#2c2c2e', border: isOptionSelected('horarios', h) ? '1px solid #ff6b35' : '1px solid #3a3a3c', borderRadius: '8px', cursor: 'pointer', textAlign: 'center', fontSize: '12px' }}>
                                         {h}
@@ -251,7 +246,7 @@ const RegisterEntrenadorView = ({ setView, handleRegister }) => {
 
                         <div>
                             <label style={{ display: 'block', fontSize: '14px', marginBottom: '8px', color: '#ccc' }}>Tipos de entrenamiento que imparte</label>
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '10px' }}>
+                            <div className="r-grid-3 r-compacta" style={{ gap: '10px' }}>
                                 {['Sesiones Individuales', 'Entrenamiento Grupal', 'Online/Virtual', 'Entrenamiento en Casa', 'Boot Camps', 'Clases Especializadas'].map(t => (
                                     <div key={t} onClick={() => toggleArrayItem('tipos_entrenamiento', t)} style={{ padding: '10px', background: isOptionSelected('tipos_entrenamiento', t) ? 'rgba(255, 107, 53, 0.2)' : '#2c2c2e', border: isOptionSelected('tipos_entrenamiento', t) ? '1px solid #ff6b35' : '1px solid #3a3a3c', borderRadius: '8px', cursor: 'pointer', textAlign: 'center', fontSize: '12px' }}>
                                         {t}
@@ -273,23 +268,23 @@ const RegisterEntrenadorView = ({ setView, handleRegister }) => {
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'center', marginTop: '10px', background: 'rgba(255,255,255,0.02)', padding: '15px', borderRadius: '8px', border: errors.acepta_terminos ? '1px solid #ef4444' : '1px solid #333' }}>
-                            <input type="checkbox" name="acepta_terminos" checked={formData.acepta_terminos} onChange={handleInputChange} id="terms" style={{ marginRight: '10px', width: '20px', height: '20px', accentColor: '#ff6b35' }} />
+                            <input type="checkbox" name="acepta_terminos" checked={formData.acepta_terminos} onChange={handleInputChange} id="terms" style={{ marginRight: '10px', width: '20px', height: '20px', flexShrink: 0, accentColor: '#ff6b35' }} />
                             <label htmlFor="terms" style={{ fontSize: '13px', color: '#aaa', lineHeight: '1.4' }}>Confirmación que la información proporcionada es verdadera, acepto los términos y condiciones del gimnasio y me comprometo a mantener los estándares profesionales.</label>
                         </div>
                         {fieldError('acepta_terminos')}
                     </div>
                 )}
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '40px' }}>
-                    <button onClick={handleBack} style={{ padding: '12px 30px', background: 'transparent', border: '1px solid #3a3a3c', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', gap: '12px', marginTop: '40px' }}>
+                    <button onClick={handleBack} style={{ padding: '12px clamp(16px, 3vw, 30px)', background: 'transparent', border: '1px solid #3a3a3c', color: '#fff', borderRadius: '8px', cursor: 'pointer' }}>
                         Regresar
                     </button>
                     {step < 3 ? (
-                        <button onClick={handleNext} style={{ padding: '12px 40px', background: '#ff6b35', border: 'none', color: '#fff', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
+                        <button onClick={handleNext} style={{ padding: '12px clamp(16px, 4vw, 40px)', background: '#ff6b35', border: 'none', color: '#fff', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
                             Continuar
                         </button>
                     ) : (
-                        <button onClick={handleSubmit} disabled={!formData.acepta_terminos} style={{ padding: '12px 40px', background: formData.acepta_terminos ? '#d6541f' : '#555', border: 'none', color: '#fff', borderRadius: '8px', fontWeight: 'bold', cursor: formData.acepta_terminos ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <button onClick={handleSubmit} disabled={!formData.acepta_terminos} style={{ padding: '12px clamp(16px, 4vw, 40px)', background: formData.acepta_terminos ? '#d6541f' : '#555', border: 'none', color: '#fff', borderRadius: '8px', fontWeight: 'bold', cursor: formData.acepta_terminos ? 'pointer' : 'not-allowed', display: 'flex', alignItems: 'center', gap: '8px' }}>
                             ✓ Enviar solicitud
                         </button>
                     )}

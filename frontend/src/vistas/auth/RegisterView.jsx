@@ -180,7 +180,7 @@ const RegisterView = ({ step, setStep, formData, handleInputChange, toggleCondit
 
             {step === 3 && (
                 <div className="selection-container">
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '32px' }}>
+                    <div className="r-grid-2" style={{ gap: 'clamp(16px, 2.5vw, 32px)' }}>
                         <div>
                             <p className="question-text">¿Cómo describiría su estado de salud actual?</p>
                             <div className="options-grid">

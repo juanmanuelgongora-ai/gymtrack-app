@@ -64,7 +64,7 @@ const ChatSoporte = ({ user }) => {
     };
 
     return (
-        <div className="fixed bottom-6 right-6 z-[9999] pointer-events-none">
+        <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[9999] pointer-events-none">
             <div className="pointer-events-auto flex flex-col items-end">
                 <AnimatePresence>
                     {isOpen && (
@@ -72,7 +72,7 @@ const ChatSoporte = ({ user }) => {
                             initial={{ opacity: 0, y: 20, scale: 0.9, transformOrigin: 'bottom right' }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-                            className="bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] w-[360px] sm:w-[400px] border border-white/20 flex flex-col mb-6 overflow-hidden h-[550px]"
+                            className="bg-white/95 backdrop-blur-md rounded-3xl shadow-[0_20px_50px_rgba(0,0,0,0.2)] w-[min(400px,calc(100vw-32px))] border border-white/20 flex flex-col mb-4 sm:mb-6 overflow-hidden h-[min(550px,calc(100dvh-120px))]"
                         >
                             {/* Header Premium */}
                             <div className="bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 p-5 flex justify-between items-center text-white shadow-lg">

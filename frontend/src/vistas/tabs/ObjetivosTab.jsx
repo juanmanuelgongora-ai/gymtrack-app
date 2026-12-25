@@ -4,6 +4,7 @@ import { Target, Flag, Zap, TrendingUp, Calendar, ArrowRight, Plus, X, Save, Tra
 import ForceProgressAnalytics from '../../componentes/ForceProgressAnalytics';
 import { usePlanBeneficios } from '../../logica/planes';
 import '../../estilos/tabs.css';
+import { avisarError, confirmar } from '../../logica/dialogos';
 
 const API_URL = '/api';
 
@@ -75,10 +76,10 @@ export default function ObjetivosTab({ onLogrosUnlocked }) {
 
   const handleCreate = async () => {
     if (!formData.titulo.trim() || formData.meta_valor === '' || formData.valor_inicial === '') {
-      return alert('Título, valor inicial y meta son obligatorios.');
+      return avisarError('Faltan datos', 'Escribe el título, el valor inicial y la meta.');
     }
     if (parseFloat(formData.meta_valor) === parseFloat(formData.valor_inicial)) {
-      return alert('La meta debe ser distinta al valor inicial.');
+      return avisarError('Revisa tu meta', 'Debe ser distinta al valor inicial.');
     }
     setSaving(true);
     try {
@@ -106,10 +107,10 @@ export default function ObjetivosTab({ onLogrosUnlocked }) {
         if (data.logros_desbloqueados?.length && onLogrosUnlocked) onLogrosUnlocked(data.logros_desbloqueados);
       } else {
         const e = await res.json();
-        alert('Error: ' + (e.message || JSON.stringify(e.errors)));
+        avisarError('No se pudo crear el objetivo', e.message || 'Inténtalo de nuevo.');
       }
     } catch (err) {
-      alert('Error de conexión.');
+      avisarError('No se pudo crear el objetivo');
     }
     setSaving(false);
   };
@@ -136,18 +137,25 @@ export default function ObjetivosTab({ onLogrosUnlocked }) {
         }
       }
     } catch (err) {
-      alert('Error al actualizar.');
+      avisarError('No se pudo actualizar tu avance');
     }
   };
 
   const handleDelete = async (id) => {
-    if (!confirm('¿Eliminar este hito?')) return;
+    const acepta = await confirmar({
+      titulo: '¿Eliminar este objetivo?',
+      texto: 'También se pierde su avance. No se puede deshacer.',
+      aceptar: 'Eliminar',
+      peligro: true,
+    });
+    if (!acepta) return;
     try {
       const headers = { 'Authorization': `Bearer ${token}`, 'Accept': 'application/json' };
       const res = await fetch(`${API_URL}/hitos/${id}`, { method: 'DELETE', headers });
       if (res.ok) fetchHitos();
+      else avisarError('No se pudo eliminar el objetivo', 'Inténtalo de nuevo.');
     } catch (err) {
-      alert('Error al eliminar.');
+      avisarError('No se pudo eliminar el objetivo');
     }
   };
 
@@ -186,8 +194,8 @@ export default function ObjetivosTab({ onLogrosUnlocked }) {
       {showForm && (
         <div className="glass-panel p-24" style={{ marginBottom: 24, animation: 'fadeIn 0.3s ease' }}>
           <h4 style={{ marginBottom: 16, color: '#ff6b35' }}>Crear Nuevo Hito</h4>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 16 }}>
-            <div style={{ gridColumn: 'span 2' }}>
+          <div className="r-grid-2" style={{ gap: 16 }}>
+            <div style={{ gridColumn: '1 / -1' }}>
               <label className="form-label">Título del Objetivo *</label>
               <input className="input-field" placeholder="ej: Llegar a los 75kg de peso corporal" value={formData.titulo}
                 onChange={e => setFormData(p => ({ ...p, titulo: e.target.value }))} />
@@ -266,7 +274,7 @@ export default function ObjetivosTab({ onLogrosUnlocked }) {
               <div className="objetivo-card glass-panel p-24" key={hito.id}>
                 <div className="flex-between mb-16">
                   <div className="flex-align-center gap-12">
-                    <div className="icon-box" style={{ width: 40, height: 40, background: `${cfg.color}15` }}>
+                    <div className="icon-box" style={{ width: 40, height: 40, flexShrink: 0, background: `${cfg.color}15` }}>
                       {React.cloneElement(cfg.icon, { color: cfg.color })}
                     </div>
                     <div>
@@ -303,7 +311,7 @@ export default function ObjetivosTab({ onLogrosUnlocked }) {
                   </div>
                 </div>
 
-                <div className="flex-between text-xs text-secondary mt-16 pt-16 border-top-thin">
+                <div className="flex-between text-xs text-secondary mt-16 pt-16 border-top-thin" style={{ flexWrap: 'wrap', gap: '8px 12px' }}>
                   {hito.sincroniza_entrenamientos && (
                     <span className="flex-align-center gap-4" title="Se actualiza con tus entrenamientos registrados">
                       <TrendingUp size={12} /> {hito.registros_count || 0} entrenos

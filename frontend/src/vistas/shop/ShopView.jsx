@@ -11,16 +11,16 @@ const ShopView = ({ selectedPlan, setSelectedPlan, setShowPayment, setView, onLo
 
     return (
         <div style={{ width: '100%', maxWidth: '1100px', animation: 'fadeIn 0.4s' }}>
-            <div style={{ display: 'flex', gap: '20px', alignItems: 'center', marginBottom: '32px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 20px', alignItems: 'center', marginBottom: 'clamp(20px, 3vw, 32px)' }}>
                 {onBack ? (
                     <button className="btn-secondary" style={{ padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '8px' }} onClick={onBack}>{backLabel}</button>
                 ) : (
                     <button className="btn-secondary" style={{ padding: '12px 20px', display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => onLogout ? onLogout() : setView('register')}>← Cancelar e ir al Login</button>
                 )}
                 {modoRegistro ? (
-                    <div><h1 style={{ fontSize: '2.4rem' }}>Elige tu plan</h1><p style={{ color: '#888' }}>Tu cuenta se creará en cuanto el pago quede aprobado</p></div>
+                    <div><h1 style={{ fontSize: 'clamp(1.6rem, 5vw, 2.4rem)' }}>Elige tu plan</h1><p style={{ color: '#888' }}>Tu cuenta se creará en cuanto el pago quede aprobado</p></div>
                 ) : (
-                    <div><h1 style={{ fontSize: '2.4rem' }}>Pagos y Tienda</h1><p style={{ color: '#888' }}>Renueva tu membresía o compra productos del gimnasio</p></div>
+                    <div><h1 style={{ fontSize: 'clamp(1.6rem, 5vw, 2.4rem)' }}>Pagos y Tienda</h1><p style={{ color: '#888' }}>Renueva tu membresía o compra productos del gimnasio</p></div>
                 )}
             </div>
             {modoRegistro ? (
@@ -31,13 +31,13 @@ const ShopView = ({ selectedPlan, setSelectedPlan, setShowPayment, setView, onLo
                     )}
                 </div>
             ) : (
-                <div style={{ display: 'flex', gap: '16px', marginBottom: '32px' }}>
+                <div style={{ display: 'flex', gap: '16px', marginBottom: 'clamp(20px, 3vw, 32px)' }}>
                     <button className="btn-primary" style={{ flex: 1 }}>Renovar Membresía</button>
                     <button className="btn-secondary" style={{ flex: 1 }}>Tienda de Productos</button>
                 </div>
             )}
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', borderRadius: '12px', background: 'rgba(34,197,94,0.08)', border: '1px solid rgba(34,197,94,0.3)', color: '#ccc', fontSize: '14px' }}>
-                <Sparkles size={18} color="#22c55e" />
+                <Sparkles size={18} color="#22c55e" style={{ flexShrink: 0 }} />
                 <span>Todos los planes incluyen el <b style={{ color: '#fff' }}>asistente IA</b> (FitBot, rutina y plan de alimentación). Los planes más largos suman beneficios y cuestan menos por mes.</span>
             </div>
             <div className="plans-grid">
@@ -65,7 +65,7 @@ const ShopView = ({ selectedPlan, setSelectedPlan, setShowPayment, setView, onLo
                     </div>
                 ))}
             </div>
-            <button className="btn-primary btn-green" style={{ width: '100%', marginTop: '40px', padding: '24px' }} disabled={!selectedPlan} onClick={() => setShowPayment(true)}>
+            <button className="btn-primary btn-green" style={{ width: '100%', marginTop: '40px', padding: 'clamp(16px, 2.5vw, 24px)' }} disabled={!selectedPlan} onClick={() => setShowPayment(true)}>
                 Proceder al Pago - $ {selectedPlan ? selectedPlan.price.toLocaleString() : '0'}
             </button>
         </div>

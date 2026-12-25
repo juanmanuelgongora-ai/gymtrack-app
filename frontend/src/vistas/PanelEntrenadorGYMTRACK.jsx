@@ -15,6 +15,7 @@ import ClasesEntrenadorTab from './tabs-entrenador/ClasesEntrenadorTab';
 import EstadisticasTab from './tabs-entrenador/EstadisticasTab';
 import ChatSoporte from '../componentes/ChatSoporte';
 import { useUser } from '../logica/UserContext';
+import usePestanaVisible from '../logica/usePestanaVisible';
 import { fechaClaseTexto, ordenarClases } from '../logica/fechasClase';
 
 const TAB_LABELS = {
@@ -48,6 +49,7 @@ const tiempoDesdeEntreno = (iso, ahora) => {
 
 const PanelEntrenadorGYMTRACK = ({ setView, userData, userAuth, onLogout }) => {
   const [activeTab, setActiveTab] = useState('inicio');
+  const menuRef = usePestanaVisible(activeTab);
   // App.jsx no pasaba userData: el nombre siempre salía como "Entrenador". Se toma del contexto de sesión.
   const { userData: sessionUser } = useUser();
 
@@ -248,7 +250,7 @@ const PanelEntrenadorGYMTRACK = ({ setView, userData, userAuth, onLogout }) => {
                     {nuevosClientes.map(cliente => {
                       const entreno = tiempoDesdeEntreno(cliente.ultimo_entrenamiento, ahora);
                       return (
-                      <div className="metric-row" key={cliente.id} style={{ alignItems: 'center' }}>
+                      <div className="metric-row" key={cliente.id} style={{ alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                           <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: 'rgba(59, 130, 246, 0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                             <User size={16} color="#3b82f6" />
@@ -363,9 +365,9 @@ const PanelEntrenadorGYMTRACK = ({ setView, userData, userAuth, onLogout }) => {
             <p>Portal para Entrenadores</p>
           </div>
         </div>
-        <div className="nav-links">
+        <div className="nav-links" ref={menuRef}>
           {['inicio', 'clientes', 'clases', 'historial', 'nutricion', 'estadisticas', 'perfil'].map(tab => (
-            <button key={tab} className={`nav-btn ${activeTab === tab ? 'active' : ''}`} onClick={() => setActiveTab(tab)}>
+            <button key={tab} data-activa={activeTab === tab} className={`nav-btn ${activeTab === tab ? 'active' : ''}`} onClick={() => setActiveTab(tab)}>
               {tab === 'inicio' && <LayoutDashboard size={18} />}
               {tab === 'clientes' && <Users size={18} />}
               {tab === 'clases' && <Calendar size={18} />}

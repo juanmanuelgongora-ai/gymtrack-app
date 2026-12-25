@@ -44,7 +44,7 @@ export default function AchievementNotification({ achievements, onClose }) {
         .achievement-toast-container {
           position: fixed;
           bottom: 32px;
-          right: 32px;
+          right: clamp(16px, 3vw, 32px);
           z-index: 1000;
           display: flex;
           flex-direction: column;
@@ -58,8 +58,8 @@ export default function AchievementNotification({ achievements, onClose }) {
           align-items: center;
           gap: 20px;
           padding: 20px;
-          min-width: 320px;
-          max-width: 400px;
+          min-width: min(320px, calc(100vw - 32px));
+          max-width: min(400px, calc(100vw - 32px));
           background: rgba(20, 20, 25, 0.95) !important;
           border: 1px solid rgba(255, 107, 53, 0.4) !important;
           box-shadow: 0 15px 35px rgba(0,0,0,0.5), 0 0 20px rgba(255,107,53,0.1) !important;

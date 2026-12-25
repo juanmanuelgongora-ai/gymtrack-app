@@ -147,7 +147,7 @@ export default function EstadisticasEntrenamiento({ onMejorarPlan }) {
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, marginBottom: 24 }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 160px), 1fr))', gap: 12, marginBottom: 24 }}>
         {tarjetas.map(t => (
           <div key={t.label} className="force-mini-card">
             <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>{t.icon}<span className="text-secondary" style={{ fontSize: '0.75rem' }}>{t.label}</span></span>
@@ -234,7 +234,7 @@ export default function EstadisticasEntrenamiento({ onMejorarPlan }) {
               Solo hay una sesión con este ejercicio. Registra otra para ver la línea de progreso.
             </p>
           )}
-          <div className="force-mini-metrics" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}>
+          <div className="force-mini-metrics" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))' }}>
             {[
               { label: 'Primera marca', value: `${historial?.inicial ?? 0} kg`, accent: '#9698a6' },
               { label: 'Mejor marca', value: `${historial?.maximo ?? 0} kg`, accent: '#3b82f6' },
